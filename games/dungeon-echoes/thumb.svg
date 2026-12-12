@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="chamberBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050b11"/>
+      <stop offset="55%" stop-color="#0a161e"/>
+      <stop offset="100%" stop-color="#071015"/>
+    </linearGradient>
+    <radialGradient id="emeraldPortal" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#10b981" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#050b11" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="torchGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.85"/>
+      <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="slashArc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.1"/>
+      <stop offset="45%" stop-color="#10b981" stop-opacity="0.88"/>
+      <stop offset="80%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="bossBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="60%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Deep stone dungeon background -->
+  <rect width="640" height="360" fill="url(#chamberBg)"/>
+
+  <!-- Perspective stone floor tiles -->
+  <g stroke="#162a33" stroke-width="1.5" opacity="0.72">
+    <path d="M0 215 H640 M0 245 H640 M0 282 H640 M0 326 H640"/>
+    <path d="M320 190 L40 360 M320 190 L155 360 M320 190 L265 360 M320 190 L375 360 M320 190 L485 360 M320 190 L600 360"/>
+  </g>
+
+  <!-- Back dungeon wall & carved stone pillars -->
+  <rect x="0" y="0" width="640" height="196" fill="#071018" opacity="0.82"/>
+  <rect x="0" y="192" width="640" height="8" fill="#12242e"/>
+
+  <!-- Left & Right Ancient Stone Pillars with glowing emerald runes -->
+  <g fill="#0e1c24" stroke="#1e3642" stroke-width="2">
+    <rect x="44" y="18" width="56" height="192" rx="4"/>
+    <rect x="38" y="18" width="68" height="16" rx="3" fill="#152834"/>
+    <rect x="38" y="196" width="68" height="16" rx="3" fill="#152834"/>
+
+    <rect x="540" y="18" width="56" height="192" rx="4"/>
+    <rect x="534" y="18" width="68" height="16" rx="3" fill="#152834"/>
+    <rect x="534" y="196" width="68" height="16" rx="3" fill="#152834"/>
+  </g>
+
+  <!-- Carved glowing emerald runes on pillars -->
+  <g stroke="#10b981" stroke-width="2.2" fill="none" opacity="0.8" filter="url(#softGlow)">
+    <path d="M72 58 V92 M62 70 L72 58 L82 70 M64 114 L80 114 L72 130 Z M72 148 V174 M63 161 H81"/>
+    <path d="M568 58 V92 M558 70 L568 58 L578 70 M560 114 L576 114 L568 130 Z M568 148 V174 M559 161 H577"/>
+  </g>
+
+  <!-- Flickering Wall Torches -->
+  <circle cx="138" cy="96" r="68" fill="url(#torchGlow)"/>
+  <circle cx="502" cy="96" r="68" fill="url(#torchGlow)"/>
+  <g>
+    <rect x="134" y="98" width="8" height="28" rx="2" fill="#475569"/>
+    <polygon points="130,98 146,98 143,105 133,105" fill="#94a3b8"/>
+    <path d="M138 72 C147 82 146 95 138 98 C130 95 129 82 138 72 Z" fill="#f59e0b"/>
+    <path d="M138 79 C143 85 142 94 138 96 C134 94 133 85 138 79 Z" fill="#fef08a"/>
+
+    <rect x="498" y="98" width="8" height="28" rx="2" fill="#475569"/>
+    <polygon points="494,98 510,98 507,105 497,105" fill="#94a3b8"/>
+    <path d="M502 72 C511 82 510 95 502 98 C494 95 493 82 502 72 Z" fill="#f59e0b"/>
+    <path d="M502 79 C507 85 506 94 502 96 C498 94 497 85 502 79 Z" fill="#fef08a"/>
+  </g>
+
+  <!-- Central Boss Archway & Emerald Portal Glow -->
+  <ellipse cx="320" cy="145" rx="195" ry="135" fill="url(#emeraldPortal)"/>
+  <path d="M215 198 V105 A105 95 0 0 1 425 105 V198 Z" fill="#04090e" stroke="#1e3a46" stroke-width="5"/>
+  <circle cx="320" cy="126" r="78" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="10 7" opacity="0.45"/>
+  <circle cx="320" cy="126" r="62" fill="none" stroke="#34d399" stroke-width="1.4" opacity="0.35"/>
+
+  <!-- Shadowy Rune Guardian Boss looming in the archway -->
+  <g transform="translate(320, 128)">
+    <!-- Boss shadow -->
+    <ellipse cx="0" cy="84" rx="72" ry="16" fill="#020617" opacity="0.75"/>
+    <!-- Horned Obsidian Crown & Shoulders -->
+    <path d="M-66 42 L-82 -8 L-46 2 L-34 -38 L-16 -22 L0 -48 L16 -22 L34 -38 L46 2 L82 -8 L66 42 L44 68 L-44 68 Z"
+          fill="url(#bossBody)" stroke="#10b981" stroke-width="2" stroke-opacity="0.65"/>
+    <!-- Glowing Boss Rune Core -->
+    <polygon points="0,4 18,24 0,46 -18,24" fill="#064e3b" stroke="#34d399" stroke-width="2.5" filter="url(#softGlow)"/>
+    <polygon points="0,12 10,24 0,36 -10,24" fill="#6ee7b7"/>
+    <!-- Menacing Glowing Eyes -->
+    <polygon points="-32,-6 -12,-1 -24,6" fill="#f43f5e" filter="url(#softGlow)"/>
+    <polygon points="32,-6 12,-1 24,6" fill="#f43f5e" filter="url(#softGlow)"/>
+    <!-- Floating Stone Gauntlets & Radial Projectiles -->
+    <g fill="#0f172a" stroke="#34d399" stroke-width="2">
+      <polygon points="-96,22 -76,8 -70,32 -88,44"/>
+      <polygon points="96,22 76,8 70,32 88,44"/>
+    </g>
+    <circle cx="-108" cy="-8" r="7" fill="#f43f5e" stroke="#fecdd3" stroke-width="2" filter="url(#softGlow)"/>
+    <circle cx="108" cy="-8" r="7" fill="#f43f5e" stroke="#fecdd3" stroke-width="2" filter="url(#softGlow)"/>
+  </g>
+
+  <!-- Left Treasure Relic Chest & Floating Golden Key -->
+  <g transform="translate(118, 255)">
+    <ellipse cx="0" cy="34" rx="44" ry="12" fill="#020617" opacity="0.7"/>
+    <!-- Chest Base -->
+    <rect x="-34" y="-6" width="68" height="36" rx="5" fill="#451a03" stroke="url(#goldTrim)" stroke-width="3.5"/>
+    <!-- Chest Open Lid with Emerald Glow Inside -->
+    <rect x="-30" y="-12" width="60" height="10" fill="#34d399" filter="url(#softGlow)"/>
+    <path d="M-36 -12 C-36 -30 36 -30 36 -12 Z" fill="#78350f" stroke="url(#goldTrim)" stroke-width="3.5"/>
+    <!-- Chest Lock Plate -->
+    <rect x="-8" y="2" width="16" height="16" rx="3" fill="url(#goldTrim)"/>
+    <circle cx="0" cy="9" r="3" fill="#451a03"/>
+    <!-- Spilled Gems -->
+    <polygon points="44,24 52,16 60,24 52,32" fill="#10b981" stroke="#a7f3d0" stroke-width="1.2"/>
+    <circle cx="-46" cy="26" r="5.5" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"/>
+
+    <!-- Levitating Golden Key above chest -->
+    <g transform="translate(2, -46) rotate(-18)" filter="url(#softGlow)">
+      <circle cx="-14" cy="0" r="9" fill="none" stroke="url(#goldTrim)" stroke-width="4.5"/>
+      <rect x="-5" y="-2.5" width="25" height="5" rx="2" fill="url(#goldTrim)"/>
+      <rect x="10" y="2.5" width="4" height="6" rx="1" fill="url(#goldTrim)"/>
+      <rect x="16" y="2.5" width="4" height="8" rx="1" fill="url(#goldTrim)"/>
+    </g>
+  </g>
+
+  <!-- Hero Shadow Dash Afterimages -->
+  <g opacity="0.22" transform="translate(248, 276)">
+    <circle cx="0" cy="-16" r="14" fill="#10b981"/>
+    <path d="M-18 18 L-10 -6 H10 L18 18 Z" fill="#10b981"/>
+  </g>
+  <g opacity="0.4" transform="translate(286, 266)">
+    <circle cx="0" cy="-16" r="14" fill="#34d399"/>
+    <path d="M-18 18 L-10 -6 H10 L18 18 Z" fill="#10b981"/>
+  </g>
+
+  <!-- Foreground Hero Lunging with Radiant Emerald Energy Sword Arc -->
+  <g transform="translate(335, 256)">
+    <!-- Hero Ground Light & Shadow -->
+    <ellipse cx="0" cy="30" rx="46" ry="14" fill="#10b981" opacity="0.24"/>
+    <ellipse cx="0" cy="28" rx="26" ry="9" fill="#020617" opacity="0.8"/>
+
+    <!-- Sweeping Energy Sword Crescent Slash -->
+    <path d="M -18 -58 A 88 76 0 0 1 112 28 A 66 58 0 0 0 -6 -36 Z"
+          fill="url(#slashArc)" filter="url(#softGlow)"/>
+    <path d="M -8 -54 A 84 72 0 0 1 106 20"
+          fill="none" stroke="#ecfdf5" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Hero Cloak & Tunic -->
+    <path d="M-24 24 L-15 -10 L14 -10 L22 22 L4 28 L-12 27 Z" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+    <!-- Hero Flowing Scarf -->
+    <path d="M-12 -8 L-42 6 L-34 17 L-8 4 Z" fill="#10b981"/>
+    <!-- Hero Hood & Visor -->
+    <circle cx="0" cy="-19" r="16" fill="#0f172a" stroke="#34d399" stroke-width="2.5"/>
+    <path d="M-16 -20 C-14 -38 14 -38 16 -20 L10 -14 H-10 Z" fill="#047857"/>
+    <!-- Hero Glowing Eyes -->
+    <rect x="2" y="-21" width="5" height="3" rx="1" fill="#a7f3d0"/>
+    <rect x="10" y="-21" width="4" height="3" rx="1" fill="#a7f3d0"/>
+
+    <!-- Radiant Rune Blade in Right Hand -->
+    <g transform="translate(18, -4) rotate(24)">
+      <rect x="-4" y="-3" width="12" height="6" rx="2" fill="#fbbf24"/>
+      <rect x="6" y="-8" width="4" height="16" rx="1.5" fill="#f59e0b"/>
+      <polygon points="10,-5 66,-2 76,0 66,2 10,5" fill="#a7f3d0" stroke="#10b981" stroke-width="1.5" filter="url(#softGlow)"/>
+    </g>
+  </g>
+
+  <!-- Floating Spark Particles -->
+  <g fill="#6ee7b7" filter="url(#softGlow)">
+    <circle cx="436" cy="216" r="3.5"/>
+    <circle cx="458" cy="248" r="2.5"/>
+    <circle cx="412" cy="192" r="2.8"/>
+    <circle cx="212" cy="210" r="2.4" fill="#fde68a"/>
+    <circle cx="496" cy="292" r="3" fill="#34d399"/>
+  </g>
+
+  <!-- Subtle Top-Left Emblem Pill (Hearts + Key HUD motif, zero text clutter) -->
+  <g transform="translate(22, 20)">
+    <rect width="108" height="30" rx="15" fill="#050b11" fill-opacity="0.78" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.5"/>
+    <!-- 3 Vector Hearts -->
+    <path d="M22 19 C22 19 14 14 14 10.2 C14 8.2 15.6 6.8 17.5 6.8 C19 6.8 20.3 7.7 22 9.4 C23.7 7.7 25 6.8 26.5 6.8 C28.4 6.8 30 8.2 30 10.2 C30 14 22 19 22 19 Z" fill="#f43f5e"/>
+    <path d="M46 19 C46 19 38 14 38 10.2 C38 8.2 39.6 6.8 41.5 6.8 C43 6.8 44.3 7.7 46 9.4 C47.7 7.7 49 6.8 50.5 6.8 C52.4 6.8 54 8.2 54 10.2 C54 14 46 19 46 19 Z" fill="#f43f5e"/>
+    <path d="M70 19 C70 19 62 14 62 10.2 C62 8.2 63.6 6.8 65.5 6.8 C67 6.8 68.3 7.7 70 9.4 C71.7 7.7 73 6.8 74.5 6.8 C76.4 6.8 78 8.2 78 10.2 C78 14 70 19 70 19 Z" fill="#f43f5e"/>
+    <!-- Mini Gold Key Icon -->
+    <circle cx="91" cy="15" r="4" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
+    <rect x="95" y="14" width="8" height="2.2" fill="#fbbf24"/>
+    <rect x="100" y="16" width="2" height="3" fill="#fbbf24"/>
+  </g>
+</svg>

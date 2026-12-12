@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stack Tower 3D — Nexus Arcade</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #0f2537 0%, #060a14 78%);
+      color: #f8fafc;
+      font-family: 'Chakra Petch', 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: absolute;
+      top: 18px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .score-num {
+      font-size: clamp(2.6rem, 7vw, 4.4rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+      font-variant-numeric: tabular-nums;
+    }
+    .combo-pill {
+      margin-top: 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.2);
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: #67e8f9;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.95);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    .combo-pill.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .best-corner {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(5, 9, 18, 0.62);
+      backdrop-filter: blur(5px);
+      z-index: 10;
+      transition: opacity 180ms ease;
+    }
+    .overlay[hidden] {
+      display: none !important;
+    }
+    .panel {
+      width: min(380px, calc(100% - 32px));
+      padding: 26px 24px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #22d3ee;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .panel h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .panel p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(7, 11, 22, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .stat-box span {
+      display: block;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .stat-box strong {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .btn-action {
+      width: 100%;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #04101c;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(6, 182, 212, 0.55);
+    }
+    .btn-action:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <div class="hud">
+      <div class="score-num" id="score-display">0</div>
+      <div class="combo-pill" id="combo-display">PERFECT ×1</div>
+    </div>
+    <div class="best-corner" id="best-display">BEST 0</div>
+
+    <div class="overlay" id="start-overlay">
+      <div class="panel">
+        <div class="kicker">3D ISOMETRIC PRECISION</div>
+        <h1>Stack Tower 3D</h1>
+        <p>Drop each gliding 3D prism onto the tower. Overhanging edges shear away—land consecutive <strong>Perfect</strong> drops to expand your slab!</p>
+        <button type="button" class="btn-action" id="start-btn">Tap or Press Space to Stack</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="gameover-overlay" hidden>
+      <div class="panel">
+        <div class="kicker">TOWER COMPLETE</div>
+        <h1>Slab Missed!</h1>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>Final Height</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Best Tower</span>
+            <strong id="final-best">0</strong>
+          </div>
+        </div>
+        <button type="button" class="btn-action" id="restart-btn">Stack Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../../assets/vendor/three.module.min.js';
+    import { HubBridge } from '../sdk/hub-bridge.js';
+
+    const BASE_SIZE = 3.2;
+    const BLOCK_HEIGHT = 0.56;
+    const SLIDE_LIMIT = 4.5;
+    const PERFECT_TOLERANCE = 0.14;
+
+    const wrap = document.getElementById('stage-wrap');
+    const scoreEl = document.getElementById('score-display');
+    const comboEl = document.getElementById('combo-display');
+    const bestEl = document.getElementById('best-display');
+    const startOverlay = document.getElementById('start-overlay');
+    const gameoverOverlay = document.getElementById('gameover-overlay');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalBestEl = document.getElementById('final-best');
+    const startBtn = document.getElementById('start-btn');
+    const restartBtn = document.getElementById('restart-btn');
+
+    let state = 'idle'; // 'idle' | 'playing' | 'gameover'
+    let score = 0;
+    let combo = 0;
+    let targetCamY = 1.5;
+    let targetZoom = 1;
+    let gameOverCooldownUntil = 0;
+
+    const hub = new HubBridge({
+      gameId: 'stack-tower-3d',
+      onRestart: () => startGame(),
+      onPauseChange: () => {}
+    });
+    bestEl.textContent = `BEST ${hub.highScore}`;
+
+    // Scene setup
+    const scene = new THREE.Scene();
+    const viewSize = 7.2;
+    let aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const camera = new THREE.OrthographicCamera(
+      -viewSize * aspect,
+      viewSize * aspect,
+      viewSize,
+      -viewSize,
+      -40,
+      120
+    );
+    camera.position.set(12, 12, 12);
+    camera.lookAt(0, 0, 0);
+
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch {
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+      } catch {
+        renderer = null;
+      }
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      wrap.prepend(renderer.domElement);
+    }
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.05);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    dirLight.position.set(10, 22, 14);
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x22d3ee, 0.45);
+    rimLight.position.set(-12, 10, -8);
+    scene.add(rimLight);
+
+    const towerGroup = new THREE.Group();
+    const debrisGroup = new THREE.Group();
+    const fxGroup = new THREE.Group();
+    scene.add(towerGroup, debrisGroup, fxGroup);
+
+    let stack = [];
+    let debris = [];
+    let rings = [];
+    let activeBlock = null;
+    let hueOffset = 188;
+
+    function blockColor(level) {
+      const h = (hueOffset + level * 9) % 360;
+      const c = new THREE.Color();
+      c.setHSL(h / 360, 0.78, 0.56);
+      return c;
+    }
+
+    function createBoxMesh(w, h, d, color) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.34,
+        metalness: 0.14
+      });
+      return new THREE.Mesh(geo, mat);
+    }
+
+    function clearGroup(group) {
+      while (group.children.length > 0) {
+        const child = group.children[0];
+        group.remove(child);
+        child.geometry?.dispose();
+        child.material?.dispose();
+      }
+    }
+
+    function resetTower() {
+      clearGroup(towerGroup);
+      clearGroup(debrisGroup);
+      clearGroup(fxGroup);
+      stack = [];
+      debris = [];
+      rings = [];
+      activeBlock = null;
+      score = 0;
+      combo = 0;
+      hueOffset = 185 + Math.floor(Math.random() * 60);
+      targetCamY = 1.2;
+      targetZoom = 1;
+      camera.zoom = 1;
+      camera.updateProjectionMatrix();
+
+      scoreEl.textContent = '0';
+      comboEl.classList.remove('is-visible');
+
+      // Pedestal + Base Block
+      const pedestal = createBoxMesh(BASE_SIZE, 6, BASE_SIZE, new THREE.Color('#0f172a'));
+      pedestal.position.set(0, -3 - BLOCK_HEIGHT * 0.5, 0);
+      towerGroup.add(pedestal);
+
+      const firstMesh = createBoxMesh(BASE_SIZE, BLOCK_HEIGHT, BASE_SIZE, blockColor(0));
+      firstMesh.position.set(0, 0, 0);
+      towerGroup.add(firstMesh);
+
+      stack.push({
+        x: 0,
+        y: 0,
+        z: 0,
+        width: BASE_SIZE,
+        depth: BASE_SIZE,
+        mesh: firstMesh
+      });
+    }
+
+    function spawnNextBlock() {
+      const prev = stack[stack.length - 1];
+      const level = stack.length;
+      const axis = level % 2 === 1 ? 'x' : 'z';
+      const y = level * BLOCK_HEIGHT;
+      const color = blockColor(level);
+      const mesh = createBoxMesh(prev.width, BLOCK_HEIGHT, prev.depth, color);
+
+      const startPos = -SLIDE_LIMIT;
+      const x = axis === 'x' ? startPos : prev.x;
+      const z = axis === 'z' ? startPos : prev.z;
+      mesh.position.set(x, y, z);
+      towerGroup.add(mesh);
+
+      activeBlock = {
+        axis,
+        dir: 1,
+        speed: Math.min(9.5, 3.8 + level * 0.11),
+        x,
+        y,
+        z,
+        width: prev.width,
+        depth: prev.depth,
+        color,
+        mesh
+      };
+
+      targetCamY = Math.max(1.2, y - 1.0);
+    }
+
+    function spawnPerfectRing(x, y, z, w, d) {
+      const geo = new THREE.RingGeometry(0.45, 0.56, 4);
+      geo.rotateX(-Math.PI / 2);
+      geo.rotateY(Math.PI / 4);
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0x67e8f9,
+        transparent: true,
+        opacity: 0.9,
+        side: THREE.DoubleSide
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y - BLOCK_HEIGHT * 0.48, z);
+      mesh.scale.set(w * 1.45, 1, d * 1.45);
+      fxGroup.add(mesh);
+      rings.push({ mesh, life: 1 });
+    }
+
+    function spawnFallingPiece(x, y, z, w, d, color, pushAxis, pushSign) {
+      const mesh = createBoxMesh(w, BLOCK_HEIGHT, d, color);
+      mesh.position.set(x, y, z);
+      debrisGroup.add(mesh);
+      debris.push({
+        mesh,
+        vx: pushAxis === 'x' ? pushSign * 1.6 : 0,
+        vy: -0.4,
+        vz: pushAxis === 'z' ? pushSign * 1.6 : 0,
+        rx: pushAxis === 'z' ? pushSign * 3.2 : 0.4,
+        rz: pushAxis === 'x' ? -pushSign * 3.2 : 0.4
+      });
+    }
+
+    function placeActiveBlock() {
+      if (state !== 'playing' || !activeBlock || hub.paused) return;
+
+      const prev = stack[stack.length - 1];
+      const axis = activeBlock.axis;
+      const currCoord = activeBlock[axis];
+      const prevCoord = prev[axis];
+      const sizeKey = axis === 'x' ? 'width' : 'depth';
+      const dim = activeBlock[sizeKey];
+      const delta = currCoord - prevCoord;
+      const absDelta = Math.abs(delta);
+      const overlap = dim - absDelta;
+
+      // Remove temporary sliding mesh; we'll replace with sliced/snapped mesh
+      towerGroup.remove(activeBlock.mesh);
+      activeBlock.mesh.geometry.dispose();
+      activeBlock.mesh.material.dispose();
+
+      if (overlap <= 0.02) {
+        // Missed completely!
+        spawnFallingPiece(
+          activeBlock.x,
+          activeBlock.y,
+          activeBlock.z,
+          activeBlock.width,
+          activeBlock.depth,
+          activeBlock.color,
+          axis,
+          Math.sign(delta) || 1
+        );
+        activeBlock = null;
+        endGame();
+        return;
+      }
+
+      let newWidth = activeBlock.width;
+      let newDepth = activeBlock.depth;
+      let newX = activeBlock.x;
+      let newZ = activeBlock.z;
+
+      if (absDelta <= PERFECT_TOLERANCE) {
+        // Perfect snap!
+        combo++;
+        newX = prev.x;
+        newZ = prev.z;
+
+        // Expand slightly on 5+ combo streak
+        if (combo >= 5) {
+          newWidth = Math.min(BASE_SIZE, newWidth + 0.18);
+          newDepth = Math.min(BASE_SIZE, newDepth + 0.18);
+        }
+
+        const pitch = 380 + Math.min(combo, 12) * 48;
+        hub.sfx.tone({ freq: pitch, endFreq: pitch * 1.18, duration: 0.14, type: 'triangle', volume: 0.15 });
+        spawnPerfectRing(newX, activeBlock.y, newZ, newWidth, newDepth);
+
+        comboEl.textContent = combo >= 5 ? `PERFECT ×${combo} · EXPAND!` : `PERFECT ×${combo}`;
+        comboEl.classList.add('is-visible');
+      } else {
+        // Slice overhang
+        combo = 0;
+        comboEl.classList.remove('is-visible');
+
+        if (axis === 'x') {
+          newWidth = overlap;
+          newX = prev.x + delta * 0.5;
+          const cutWidth = absDelta;
+          const cutX = newX + Math.sign(delta) * (overlap * 0.5 + cutWidth * 0.5);
+          spawnFallingPiece(cutX, activeBlock.y, newZ, cutWidth, newDepth, activeBlock.color, 'x', Math.sign(delta));
+        } else {
+          newDepth = overlap;
+          newZ = prev.z + delta * 0.5;
+          const cutDepth = absDelta;
+          const cutZ = newZ + Math.sign(delta) * (overlap * 0.5 + cutDepth * 0.5);
+          spawnFallingPiece(newX, activeBlock.y, cutZ, newWidth, cutDepth, activeBlock.color, 'z', Math.sign(delta));
+        }
+
+        hub.sfx.click();
+      }
+
+      const placedMesh = createBoxMesh(newWidth, BLOCK_HEIGHT, newDepth, activeBlock.color);
+      placedMesh.position.set(newX, activeBlock.y, newZ);
+      towerGroup.add(placedMesh);
+
+      stack.push({
+        x: newX,
+        y: activeBlock.y,
+        z: newZ,
+        width: newWidth,
+        depth: newDepth,
+        mesh: placedMesh
+      });
+
+      score++;
+      scoreEl.textContent = String(score);
+      const res = hub.reportScore(score);
+      bestEl.textContent = `BEST ${res.highScore}`;
+
+      spawnNextBlock();
+    }
+
+    function startGame() {
+      resetTower();
+      state = 'playing';
+      startOverlay.hidden = true;
+      gameoverOverlay.hidden = true;
+      hub.reportScore(0);
+      spawnNextBlock();
+    }
+
+    function endGame() {
+      state = 'gameover';
+      gameOverCooldownUntil = performance.now() + 450;
+      hub.sfx.gameover();
+      const res = hub.reportGameOver(score);
+      bestEl.textContent = `BEST ${res.highScore}`;
+      finalScoreEl.textContent = String(score);
+      finalBestEl.textContent = String(res.highScore);
+
+      // Zoom out slightly to show off tower height
+      const towerHeight = stack.length * BLOCK_HEIGHT;
+      targetZoom = Math.max(0.42, Math.min(1, 10 / Math.max(10, towerHeight + 4)));
+      targetCamY = Math.max(1.2, towerHeight * 0.48);
+
+      gameoverOverlay.hidden = false;
+    }
+
+    // Input handlers
+    startBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+
+    restartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      if (state === 'idle') {
+        startGame();
+      } else if (state === 'playing') {
+        placeActiveBlock();
+      } else if (state === 'gameover' && performance.now() > gameOverCooldownUntil) {
+        startGame();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        if (state === 'idle') startGame();
+        else if (state === 'playing') placeActiveBlock();
+        else if (state === 'gameover' && performance.now() > gameOverCooldownUntil) startGame();
+      }
+    });
+
+    function onResize() {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      aspect = w / h;
+      camera.left = -viewSize * aspect;
+      camera.right = viewSize * aspect;
+      camera.top = viewSize;
+      camera.bottom = -viewSize;
+      camera.updateProjectionMatrix();
+      renderer?.setSize(w, h);
+    }
+    window.addEventListener('resize', onResize);
+
+    // Main loop
+    let lastTime = performance.now();
+    resetTower();
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!hub.paused) {
+        if (state === 'playing' && activeBlock) {
+          const axis = activeBlock.axis;
+          activeBlock[axis] += activeBlock.dir * activeBlock.speed * dt;
+          if (activeBlock[axis] > SLIDE_LIMIT) {
+            activeBlock[axis] = SLIDE_LIMIT;
+            activeBlock.dir = -1;
+          } else if (activeBlock[axis] < -SLIDE_LIMIT) {
+            activeBlock[axis] = -SLIDE_LIMIT;
+            activeBlock.dir = 1;
+          }
+          activeBlock.mesh.position.set(activeBlock.x, activeBlock.y, activeBlock.z);
+        } else if (state === 'idle') {
+          towerGroup.rotation.y = Math.sin(now * 0.0007) * 0.18;
+        } else {
+          towerGroup.rotation.y += (0 - towerGroup.rotation.y) * Math.min(1, dt * 8);
+        }
+
+        if (state === 'playing') {
+          towerGroup.rotation.y += (0 - towerGroup.rotation.y) * Math.min(1, dt * 10);
+        }
+
+        // Update falling debris
+        for (let i = debris.length - 1; i >= 0; i--) {
+          const d = debris[i];
+          d.vy -= 18 * dt;
+          d.mesh.position.x += d.vx * dt;
+          d.mesh.position.y += d.vy * dt;
+          d.mesh.position.z += d.vz * dt;
+          d.mesh.rotation.x += d.rx * dt;
+          d.mesh.rotation.z += d.rz * dt;
+          if (d.mesh.position.y < targetCamY - 22) {
+            debrisGroup.remove(d.mesh);
+            d.mesh.geometry.dispose();
+            d.mesh.material.dispose();
+            debris.splice(i, 1);
+          }
+        }
+
+        // Update shockwave rings
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const r = rings[i];
+          r.life -= dt * 2.2;
+          r.mesh.scale.multiplyScalar(1 + dt * 1.45);
+          r.mesh.material.opacity = Math.max(0, r.life);
+          if (r.life <= 0) {
+            fxGroup.remove(r.mesh);
+            r.mesh.geometry.dispose();
+            r.mesh.material.dispose();
+            rings.splice(i, 1);
+          }
+        }
+
+        // Smooth camera follow
+        const currentLookY = camera.position.y - 12;
+        const nextLookY = currentLookY + (targetCamY - currentLookY) * Math.min(1, dt * 6.5);
+        camera.position.set(12, 12 + nextLookY, 12);
+        camera.lookAt(0, nextLookY, 0);
+
+        if (Math.abs(camera.zoom - targetZoom) > 0.002) {
+          camera.zoom += (targetZoom - camera.zoom) * Math.min(1, dt * 4);
+          camera.updateProjectionMatrix();
+        }
+      }
+
+      renderer?.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

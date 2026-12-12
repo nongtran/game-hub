@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#060814"/>
+      <stop offset="55%" stop-color="#120b24"/>
+      <stop offset="100%" stop-color="#1c0b1e"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.2"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#060814" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paddleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="glow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#334155" stroke-width="0.9" stroke-opacity="0.32"/>
+    </pattern>
+  </defs>
+
+  <!-- Arena Background -->
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <rect width="640" height="360" fill="url(#coreGlow)"/>
+  <rect x="18" y="16" width="604" height="328" rx="14" fill="none" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- Handcrafted Neon Fortress Bricks -->
+  <!-- Row 1: Rose & Boss Core -->
+  <g transform="translate(56, 44)">
+    <rect x="0" y="0" width="68" height="22" rx="5" fill="#f43f5e" filter="url(#glow)"/>
+    <rect x="4" y="3" width="60" height="4" rx="2" fill="#ffffff" opacity="0.38"/>
+
+    <rect x="76" y="0" width="68" height="22" rx="5" fill="#f43f5e"/>
+    <rect x="80" y="3" width="60" height="4" rx="2" fill="#ffffff" opacity="0.38"/>
+
+    <!-- Armored Silver Brick (Cracked) -->
+    <rect x="152" y="0" width="68" height="22" rx="5" fill="#cbd5e1" stroke="#f8fafc" stroke-width="1.5"/>
+    <path d="M 174 2 L 181 10 L 176 15 L 186 21" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+
+    <!-- Central Boss Core Brick -->
+    <rect x="228" y="-2" width="72" height="26" rx="6" fill="#fbbf24" stroke="#fef08a" stroke-width="2" filter="url(#glow)"/>
+    <circle cx="264" cy="11" r="6" fill="#fffbeb"/>
+
+    <!-- Armored Brick -->
+    <rect x="308" y="0" width="68" height="22" rx="5" fill="#cbd5e1" stroke="#f8fafc" stroke-width="1.5"/>
+    <rect x="384" y="0" width="68" height="22" rx="5" fill="#f43f5e"/>
+    <rect x="388" y="3" width="60" height="4" rx="2" fill="#ffffff" opacity="0.38"/>
+    <rect x="460" y="0" width="68" height="22" rx="5" fill="#f43f5e"/>
+    <rect x="464" y="3" width="60" height="4" rx="2" fill="#ffffff" opacity="0.38"/>
+  </g>
+
+  <!-- Row 2: Amber & Violet -->
+  <g transform="translate(56, 74)">
+    <rect x="0" y="0" width="68" height="22" rx="5" fill="#f59e0b"/>
+    <rect x="4" y="3" width="60" height="4" rx="2" fill="#ffffff" opacity="0.35"/>
+
+    <rect x="76" y="0" width="68" height="22" rx="5" fill="#a855f7"/>
+    <rect x="80" y="3" width="60" height="4" rx="2" fill="#ffffff" opacity="0.35"/>
+
+    <rect x="152" y="0" width="68" height="22" rx="5" fill="#a855f7" filter="url(#glow)"/>
+    <!-- Shattered Brick Gap at x=228! -->
+    <rect x="308" y="0" width="68" height="22" rx="5" fill="#a855f7"/>
+    <rect x="312" y="3" width="60" height="4" rx="2" fill="#ffffff" opacity="0.35"/>
+
+    <rect x="384" y="0" width="68" height="22" rx="5" fill="#a855f7"/>
+    <rect x="460" y="0" width="68" height="22" rx="5" fill="#f59e0b"/>
+  </g>
+
+  <!-- Row 3: Cyan, Emerald & Indestructible Steel Bumpers -->
+  <g transform="translate(56, 104)">
+    <rect x="0" y="0" width="68" height="22" rx="5" fill="#06b6d4"/>
+    <rect x="4" y="3" width="60" height="4" rx="2" fill="#ffffff" opacity="0.35"/>
+
+    <!-- Indestructible Steel Bumper Left -->
+    <g transform="translate(76, 0)">
+      <rect width="68" height="22" rx="4" fill="url(#steelGrad)" stroke="#94a3b8" stroke-width="1.5"/>
+      <circle cx="7" cy="11" r="2.2" fill="#cbd5e1"/>
+      <circle cx="61" cy="11" r="2.2" fill="#cbd5e1"/>
+    </g>
+
+    <rect x="152" y="0" width="68" height="22" rx="5" fill="#10b981"/>
+    <!-- Shattered Gap -->
+    <rect x="308" y="0" width="68" height="22" rx="5" fill="#10b981"/>
+
+    <!-- Indestructible Steel Bumper Right (Being Hit by Ball!) -->
+    <g transform="translate(384, 0)">
+      <rect width="68" height="22" rx="4" fill="url(#steelGrad)" stroke="#f8fafc" stroke-width="2"/>
+      <circle cx="7" cy="11" r="2.2" fill="#ffffff"/>
+      <circle cx="61" cy="11" r="2.2" fill="#ffffff"/>
+    </g>
+
+    <rect x="460" y="0" width="68" height="22" rx="5" fill="#06b6d4"/>
+  </g>
+
+  <!-- Shatter & Spark Particles -->
+  <g>
+    <!-- Crimson/Violet Brick Shatter Center -->
+    <polygon points="310,82 318,77 315,89" fill="#f43f5e"/>
+    <polygon points="332,90 342,84 339,95" fill="#a855f7"/>
+    <circle cx="322" cy="96" r="3" fill="#fde047"/>
+    <circle cx="298" cy="92" r="2.4" fill="#fb7185"/>
+    <!-- Steel Bumper Ricochet Sparks Right -->
+    <line x1="472" y1="128" x2="458" y2="142" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="476" y1="128" x2="482" y2="145" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="480" y1="126" x2="496" y2="136" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Multi-Ball Comet Trails & Glowing Balls -->
+  <!-- Ball 1 heading into central gap -->
+  <path d="M 278 214 L 316 112" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" opacity="0.22"/>
+  <path d="M 294 172 L 316 112" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+  <circle cx="316" cy="112" r="7.5" fill="#ffffff" filter="url(#glow)"/>
+
+  <!-- Ball 2 ricocheting off steel bumper -->
+  <path d="M 474 128 L 522 186" stroke="#f43f5e" stroke-width="9" stroke-linecap="round" opacity="0.28"/>
+  <circle cx="522" cy="186" r="7.5" fill="#ffe4e6" filter="url(#glow)"/>
+
+  <!-- Ball 3 climbing left -->
+  <path d="M 232 276 L 178 192" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0.3"/>
+  <circle cx="178" cy="192" r="7.5" fill="#e0f2fe" filter="url(#glow)"/>
+
+  <!-- Falling Capsule Power-Ups -->
+  <!-- LASER Capsule -->
+  <g transform="translate(216, 206)">
+    <rect x="-24" y="-11" width="48" height="22" rx="11" fill="#be123c" stroke="#fda4af" stroke-width="1.8" filter="url(#glow)"/>
+    <text x="0" y="4" fill="#ffffff" font-family="system-ui, sans-serif" font-size="10.5" font-weight="900" text-anchor="middle" letter-spacing="0.8">LASER</text>
+  </g>
+  <!-- MULTI Capsule -->
+  <g transform="translate(412, 234)">
+    <rect x="-24" y="-11" width="48" height="22" rx="11" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.8" filter="url(#glow)"/>
+    <text x="0" y="4" fill="#ffffff" font-family="system-ui, sans-serif" font-size="10.5" font-weight="900" text-anchor="middle" letter-spacing="0.8">MULTI</text>
+  </g>
+
+  <!-- Twin Auto-Fired Laser Bolts from Paddle -->
+  <g filter="url(#glow)">
+    <rect x="255" y="168" width="4" height="26" rx="2" fill="#fda4af"/>
+    <rect x="377" y="152" width="4" height="26" rx="2" fill="#fda4af"/>
+    <rect x="255" y="236" width="4" height="24" rx="2" fill="#f43f5e"/>
+    <rect x="377" y="224" width="4" height="24" rx="2" fill="#f43f5e"/>
+  </g>
+
+  <!-- Expanded Cyber Paddle with Twin Laser Cannons -->
+  <g transform="translate(318, 294)">
+    <!-- Left & Right Laser Turret Mounts -->
+    <path d="M -64 0 L -64 -12 L -56 -12 L -54 0 Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="1"/>
+    <path d="M 64 0 L 64 -12 L 56 -12 L 54 0 Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="1"/>
+    <!-- Main Paddle Chassis -->
+    <rect x="-68" y="-4" width="136" height="18" rx="9" fill="url(#paddleGrad)" filter="url(#glow)"/>
+    <rect x="-46" y="0" width="92" height="5" rx="2.5" fill="#ffffff" opacity="0.7"/>
+  </g>
+
+  <!-- Title Callout Bottom Left -->
+  <g transform="translate(38, 304)">
+    <text x="0" y="20" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="900" letter-spacing="1.6">BRICK BREAKER <tspan fill="#f43f5e">DX</tspan></text>
+  </g>
+</svg>

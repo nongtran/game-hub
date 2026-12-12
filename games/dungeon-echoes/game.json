@@ -1,0 +1,16 @@
+{
+  "order": 8,
+  "id": "dungeon-echoes",
+  "title": "Dungeon of Echoes",
+  "tagline": "Explore torchlit ruins, battle monsters, unlock relics, and conquer floor guardians",
+  "description": "A top-down action-adventure dungeon crawler featuring multi-room procedural floors, real-time sword & dash combat, treasure chests, keys, and boss battles.",
+  "category": "Adventure",
+  "tags": ["adventure", "rpg", "dungeon", "roguelike", "action"],
+  "difficulty": "Medium",
+  "featured": true,
+  "accentColor": "#10b981",
+  "controls": ["WASD / Arrows to Move", "Space / J to Slash", "Shift / K to Dash", "Touch Pad + Buttons"],
+  "entry": "./games/dungeon-echoes/index.html",
+  "thumbnail": "./games/dungeon-echoes/thumb.svg",
+  "version": "1.0.0"
+}

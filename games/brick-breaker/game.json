@@ -1,0 +1,20 @@
+{
+  "order": 3,
+  "id": "brick-breaker",
+  "title": "Brick Breaker DX",
+  "tagline": "Shatter 5 neon fortresses with multi-ball chaos, twin laser blasters, and precision paddle physics.",
+  "description": "Smash through five handcrafted cyber stages packed with multi-hit armored bricks, spark-showering steel bumpers, and a radiant Boss Core. Catch falling power-up capsules to unleash twin auto-lasers, expanded paddles, and multi-ball mayhem.",
+  "category": "2D",
+  "tags": ["classic", "arcade", "breakout", "action", "2d"],
+  "difficulty": "Medium",
+  "featured": false,
+  "accentColor": "#f43f5e",
+  "controls": [
+    "Mouse / Touch Drag to Aim Paddle",
+    "A / D or Left / Right Arrows",
+    "Space / Tap to Launch Ball"
+  ],
+  "entry": "./games/brick-breaker/index.html",
+  "thumbnail": "./games/brick-breaker/thumb.svg",
+  "version": "1.0.0"
+}

@@ -1,0 +1,27 @@
+{
+  "order": 6,
+  "id": "tetri-pulse",
+  "title": "TetriPulse",
+  "tagline": "Master the 10×20 neon matrix with hold slots, ghost projection, and hard-drop combos",
+  "description": "The iconic falling-block puzzle engineered with a fair 7-bag piece generator, wall-kick rotation, ghost landing projection, hold slot, next-3 queue, and escalating gravity levels.",
+  "category": "Puzzle",
+  "tags": [
+    "puzzle",
+    "blocks",
+    "matrix",
+    "classic",
+    "strategy"
+  ],
+  "difficulty": "Medium",
+  "featured": false,
+  "accentColor": "#a855f7",
+  "controls": [
+    "Left / Right / A / D: Move",
+    "Up / W / X: Rotate · Z: Rotate CCW",
+    "Down / S: Soft Drop · Space: Hard Drop",
+    "C / Shift: Hold Piece"
+  ],
+  "entry": "./games/tetri-pulse/index.html",
+  "thumbnail": "./games/tetri-pulse/thumb.svg",
+  "version": "1.0.0"
+}

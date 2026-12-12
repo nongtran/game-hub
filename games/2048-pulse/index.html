@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>2048 Pulse</title>
+  <style>
+    :root {
+      --bg-deep: #070a12;
+      --bg-panel: rgba(15, 23, 42, 0.82);
+      --bg-board: #0b111e;
+      --bg-cell: rgba(30, 41, 59, 0.62);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-glow: rgba(245, 158, 11, 0.32);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --target-size: 36px;
+      --board-px: 340px;
+      --pad-px: 11px;
+      --gap-px: 10px;
+      --cell-px: 72px;
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #19161b 0%, #0b101d 55%, #060911 100%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Ambient grid backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(245, 158, 11, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding:
+        max(10px, env(safe-area-inset-top, 0px))
+        max(12px, env(safe-area-inset-right, 0px))
+        max(10px, env(safe-area-inset-bottom, 0px))
+        max(12px, env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-panel {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: clamp(1.35rem, 1rem + 1.6vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      text-wrap: balance;
+    }
+
+    .brand-title .pulse-word {
+      font-size: 0.62em;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--amber-bright);
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .stat-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 5px 11px;
+      min-width: 74px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .stat-card.accent {
+      border-color: rgba(245, 158, 11, 0.36);
+    }
+
+    .stat-label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: clamp(0.95rem, 0.82rem + 0.5vw, 1.18rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .stat-card.accent .stat-value {
+      color: #fde68a;
+    }
+
+    .score-delta {
+      position: absolute;
+      right: 6px;
+      top: -4px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      animation: floatScoreHud 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatScoreHud {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      20% { opacity: 1; transform: translateY(0) scale(1.05); }
+      100% { opacity: 0; transform: translateY(-22px) scale(0.95); }
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-btns, .icon-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.78);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 750;
+      border-radius: 10px;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 90ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--amber-bright);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border-color: rgba(254, 240, 138, 0.5);
+      color: #090d16;
+      font-weight: 850;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
+      border-color: #fef08a;
+    }
+
+    .btn-icon {
+      padding: 0;
+      width: var(--target-size);
+    }
+
+    .undo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde047;
+      font-size: 0.7rem;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Board container */
+    .stage-area {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-frame {
+      position: relative;
+      width: var(--board-px);
+      height: var(--board-px);
+      background: var(--bg-board);
+      border-radius: 18px;
+      border: 1.5px solid rgba(245, 158, 11, 0.28);
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.62),
+        0 0 32px rgba(245, 158, 11, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      touch-action: none;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: var(--pad-px);
+      display: grid;
+      grid-template-columns: repeat(4, var(--cell-px));
+      grid-template-rows: repeat(4, var(--cell-px));
+      gap: var(--gap-px);
+      pointer-events: none;
+    }
+
+    .grid-cell {
+      background: var(--bg-cell);
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    .tile-layer, .fx-layer {
+      position: absolute;
+      inset: var(--pad-px);
+      pointer-events: none;
+    }
+
+    .tile {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--cell-px);
+      height: var(--cell-px);
+      z-index: 2;
+      will-change: transform;
+      transition: transform 115ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .tile.tile-ghost {
+      z-index: 1;
+    }
+
+    .tile.tile-merged-top {
+      z-index: 3;
+    }
+
+    .tile-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle top glass sheen */
+    .tile-inner::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 54% 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    .tile-inner.is-new {
+      animation: tileSpawn 170ms cubic-bezier(0.22, 1.25, 0.36, 1) backwards;
+    }
+
+    .tile-inner.is-merged {
+      animation: tileMerge 210ms cubic-bezier(0.22, 1.3, 0.36, 1) backwards;
+    }
+
+    .tile-inner.is-restored {
+      animation: tileRestore 150ms ease-out backwards;
+    }
+
+    @keyframes tileSpawn {
+      0%, 30% { opacity: 0; transform: scale(0.25); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes tileMerge {
+      0%, 28% { opacity: 0; transform: scale(0.72); }
+      68% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes tileRestore {
+      0% { opacity: 0.4; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Distinctive Neon / Amber Glass Tile Palette */
+    .val-2 {
+      background: linear-gradient(145deg, #263348 0%, #192233 100%);
+      border-color: rgba(148, 163, 184, 0.32);
+      color: #f1f5f9;
+      font-size: calc(var(--cell-px) * 0.44);
+    }
+    .val-4 {
+      background: linear-gradient(145deg, #3c3429 0%, #272119 100%);
+      border-color: rgba(217, 119, 6, 0.42);
+      color: #fef3c7;
+      font-size: calc(var(--cell-px) * 0.44);
+    }
+    .val-8 {
+      background: linear-gradient(145deg, #b45309 0%, #78350f 100%);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fffbeb;
+      font-size: calc(var(--cell-px) * 0.44);
+    }
+    .val-16 {
+      background: linear-gradient(145deg, #ea580c 0%, #9a3412 100%);
+      border-color: rgba(253, 186, 116, 0.62);
+      color: #ffffff;
+      font-size: calc(var(--cell-px) * 0.41);
+    }
+    .val-32 {
+      background: linear-gradient(145deg, #f97316 0%, #c2410c 100%);
+      border-color: rgba(254, 215, 170, 0.7);
+      color: #ffffff;
+      font-size: calc(var(--cell-px) * 0.41);
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.26);
+    }
+    .val-64 {
+      background: linear-gradient(145deg, #ef4444 0%, #991b1b 100%);
+      border-color: rgba(254, 202, 202, 0.72);
+      color: #ffffff;
+      font-size: calc(var(--cell-px) * 0.41);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+    }
+    .val-128 {
+      background: linear-gradient(145deg, #fbbf24 0%, #b45309 100%);
+      border-color: rgba(254, 240, 138, 0.8);
+      color: #161004;
+      font-size: calc(var(--cell-px) * 0.35);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+    }
+    .val-256 {
+      background: linear-gradient(145deg, #facc15 0%, #ca8a04 100%);
+      border-color: #fef08a;
+      color: #161004;
+      font-size: calc(var(--cell-px) * 0.35);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.42);
+    }
+    .val-512 {
+      background: linear-gradient(145deg, #fde047 0%, #d97706 100%);
+      border-color: #fef9c3;
+      color: #110c02;
+      font-size: calc(var(--cell-px) * 0.35);
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.5);
+    }
+    .val-1024 {
+      background: linear-gradient(145deg, #fef08a 0%, #f59e0b 60%, #d97706 100%);
+      border-color: #ffffff;
+      color: #0f172a;
+      font-size: calc(var(--cell-px) * 0.29);
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.62);
+    }
+    .val-2048 {
+      background: linear-gradient(135deg, #ffffff 0%, #fef08a 30%, #f59e0b 75%, #ea580c 100%);
+      border: 2px solid #ffffff;
+      color: #090d16;
+      font-size: calc(var(--cell-px) * 0.29);
+      box-shadow:
+        0 0 34px rgba(251, 191, 36, 0.85),
+        inset 0 0 12px rgba(255, 255, 255, 0.7);
+      animation: corePulse 2.2s ease-in-out infinite;
+    }
+    .val-super {
+      background: linear-gradient(135deg, #c084fc 0%, #ec4899 48%, #f59e0b 100%);
+      border: 2px solid #fdf4ff;
+      color: #ffffff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      font-size: calc(var(--cell-px) * 0.27);
+      box-shadow: 0 0 34px rgba(236, 72, 153, 0.7);
+    }
+
+    .val-super.digits-5 {
+      font-size: calc(var(--cell-px) * 0.22);
+    }
+
+    @keyframes corePulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.1); }
+    }
+
+    /* Floating cell +score popups */
+    .cell-pop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--cell-px);
+      height: var(--cell-px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .cell-pop span {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.75);
+      color: #fde047;
+      font-size: calc(var(--cell-px) * 0.22);
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      animation: cellPopRise 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes cellPopRise {
+      0% { opacity: 0; transform: translateY(6px) scale(0.75); }
+      22% { opacity: 1; transform: translateY(-10px) scale(1.06); }
+      100% { opacity: 0; transform: translateY(-34px) scale(0.95); }
+    }
+
+    /* Overlays (Start, Victory, Pause, Game Over) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(7, 10, 18, 0.84);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px;
+      gap: 12px;
+      opacity: 1;
+      transition: opacity 180ms ease;
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .overlay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .overlay h2 {
+      font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-wrap: balance;
+    }
+
+    .overlay p {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      max-width: 28ch;
+      text-wrap: pretty;
+    }
+
+    .overlay-stats {
+      display: flex;
+      gap: 10px;
+      margin: 2px 0;
+    }
+
+    .overlay-stat {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 6px 14px;
+      min-width: 86px;
+    }
+
+    .overlay-stat .k {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .overlay-stat .v {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #fde68a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .overlay-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .overlay-actions button {
+      min-height: 40px;
+      padding: 0 18px;
+      font-size: 0.85rem;
+    }
+
+    .footer-hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      text-align: center;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .key-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    /* Wide landscape (e.g. 16:9 desktop iframe 960x540 or 640x360): side-by-side layout */
+    @media (min-aspect-ratio: 1.22) and (min-width: 560px) {
+      .app {
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: clamp(16px, 3vw, 36px);
+      }
+
+      .hud-panel {
+        width: clamp(205px, 28vw, 252px);
+        max-width: 256px;
+        gap: 10px;
+      }
+
+      .top-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .stats-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .stat-card.wide-span {
+        grid-column: span 2;
+      }
+
+      .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .action-btns {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .icon-btns {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .stage-area {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 500px;
+        height: 100%;
+      }
+
+      .footer-hint.portrait-only {
+        display: none;
+      }
+
+      .landscape-hint {
+        display: flex !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(148, 163, 184, 0.14);
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+    }
+
+    .landscape-hint {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hud-panel" aria-label="Game status and controls">
+      <div class="top-row">
+        <div class="brand">
+          <h1 class="brand-title">2048 <span class="pulse-word">PULSE</span></h1>
+          <p class="brand-sub">Fuse matching cores to reach 2048</p>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-card accent" id="scoreCard">
+            <div class="stat-label">Score</div>
+            <div class="stat-value" id="scoreVal">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Best</div>
+            <div class="stat-value" id="bestVal">0</div>
+          </div>
+          <div class="stat-card wide-span">
+            <div class="stat-label">Peak Core</div>
+            <div class="stat-value" id="peakVal">2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="action-btns">
+          <button type="button" id="undoBtn" aria-label="Undo last move" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5"/>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+            </svg>
+            <span>Undo</span>
+            <span class="undo-badge" id="undoCount">0</span>
+          </button>
+
+          <button type="button" id="newGameBtn" class="btn-primary" aria-label="Start a new game">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+            <span>New</span>
+          </button>
+        </div>
+
+        <div class="icon-btns">
+          <button type="button" id="pauseBtn" class="btn-icon" aria-label="Pause game">
+            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1.2"/>
+              <rect x="14" y="5" width="4" height="14" rx="1.2"/>
+            </svg>
+          </button>
+          <button type="button" id="muteBtn" class="btn-icon" aria-label="Toggle sound">
+            <svg id="muteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="landscape-hint">
+        <div><span class="key-chip">Arrows</span> / <span class="key-chip">WASD</span> or Swipe to slide</div>
+        <div><span class="key-chip">Z</span> Undo (up to 5) • <span class="key-chip">P</span> Pause</div>
+      </div>
+    </section>
+
+    <section class="stage-area" id="stageArea">
+      <div class="board-frame" id="boardFrame" role="application" aria-label="2048 4 by 4 puzzle grid">
+        <div class="grid-bg" aria-hidden="true">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+
+        <div class="tile-layer" id="tileLayer"></div>
+        <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+        <!-- Start Overlay -->
+        <div class="overlay" id="startOverlay">
+          <div class="overlay-badge">4x4 Fusion Matrix</div>
+          <h2>2048 Pulse</h2>
+          <p>Slide tiles to fuse matching numbers. Reach the blazing <strong>2048</strong> core—with up to 5 tactical undos.</p>
+          <div class="overlay-actions">
+            <button type="button" class="btn-primary" id="startPlayBtn">Initialize Matrix</button>
+          </div>
+        </div>
+
+        <!-- Victory Overlay -->
+        <div class="overlay" id="victoryOverlay" hidden>
+          <div class="overlay-badge">2048 Core Forged</div>
+          <h2>Pulse Overdrive!</h2>
+          <p>You fused the 2048 energy core. Keep pushing into 4096+ overdrive or start a fresh run.</p>
+          <div class="overlay-stats">
+            <div class="overlay-stat">
+              <div class="k">Score</div>
+              <div class="v" id="winScoreVal">2048</div>
+            </div>
+            <div class="overlay-stat">
+              <div class="k">Best</div>
+              <div class="v" id="winBestVal">2048</div>
+            </div>
+          </div>
+          <div class="overlay-actions">
+            <button type="button" class="btn-primary" id="keepPlayingBtn">Keep Playing</button>
+            <button type="button" id="winNewGameBtn">New Game</button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay" id="pauseOverlay" hidden>
+          <div class="overlay-badge">Matrix Suspended</div>
+          <h2>Game Paused</h2>
+          <p>Your energy grid and undo buffer are locked in stasis.</p>
+          <div class="overlay-actions">
+            <button type="button" class="btn-primary" id="resumeBtn">Resume</button>
+            <button type="button" id="pauseRestartBtn">New Game</button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay" id="gameOverOverlay" hidden>
+          <div class="overlay-badge">Grid Saturated</div>
+          <h2>No Moves Left</h2>
+          <p id="gameOverSub">All 16 cells are locked with zero adjacent fusions remaining.</p>
+          <div class="overlay-stats">
+            <div class="overlay-stat">
+              <div class="k">Final Score</div>
+              <div class="v" id="overScoreVal">0</div>
+            </div>
+            <div class="overlay-stat">
+              <div class="k">Peak Core</div>
+              <div class="v" id="overPeakVal">0</div>
+            </div>
+          </div>
+          <div class="overlay-actions">
+            <button type="button" class="btn-primary" id="retryBtn">Play Again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-hint portrait-only">
+      <span>Swipe anywhere or use <span class="key-chip">Arrows</span> / <span class="key-chip">WASD</span></span>
+      <span><span class="key-chip">Z</span> Undo</span>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { HubBridge } from '../sdk/hub-bridge.js';
+
+    const SIZE = 4;
+    const MAX_UNDOS = 5;
+
+    // DOM Elements
+    const stageArea = document.getElementById('stageArea');
+    const boardFrame = document.getElementById('boardFrame');
+    const tileLayer = document.getElementById('tileLayer');
+    const fxLayer = document.getElementById('fxLayer');
+    const scoreCard = document.getElementById('scoreCard');
+    const scoreVal = document.getElementById('scoreVal');
+    const bestVal = document.getElementById('bestVal');
+    const peakVal = document.getElementById('peakVal');
+    const undoBtn = document.getElementById('undoBtn');
+    const undoCount = document.getElementById('undoCount');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const muteBtn = document.getElementById('muteBtn');
+    const muteIcon = document.getElementById('muteIcon');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const victoryOverlay = document.getElementById('victoryOverlay');
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const winScoreVal = document.getElementById('winScoreVal');
+    const winBestVal = document.getElementById('winBestVal');
+    const overScoreVal = document.getElementById('overScoreVal');
+    const overPeakVal = document.getElementById('overPeakVal');
+    const gameOverSub = document.getElementById('gameOverSub');
+
+    // Layout metrics (exact integer pixels)
+    let cellStepPx = 82;
+
+    // Game State
+    let grid = createEmptyGrid();
+    let tileEls = new Map();
+    let activeGhosts = new Set();
+    let nextTileId = 1;
+
+    let score = 0;
+    let maxTile = 2;
+    let moves = 0;
+    let undoStack = [];
+    let wonThisRun = false;
+    let endlessMode = false;
+    // 'start' | 'playing' | 'victory' | 'paused' | 'gameover'
+    let mode = 'start';
+    let modeBeforePause = 'playing';
+
+    // Musical merge scale (Hz)
+    const MERGE_NOTES = [293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.5, 1174.66];
+
+    const hub = new HubBridge({
+      gameId: '2048-pulse',
+      onRestart: () => {
+        startNewGame(true);
+      },
+      onPauseChange: (paused) => {
+        setPaused(paused);
+      },
+      onMuteChange: (muted) => {
+        renderMuteIcon(muted);
+      }
+    });
+
+    bestVal.textContent = hub.highScore.toLocaleString();
+    renderMuteIcon(hub.muted);
+
+    function createEmptyGrid() {
+      return Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    }
+
+    function updateBoardMetrics() {
+      const rect = stageArea.getBoundingClientRect();
+      const availW = Math.max(200, rect.width - 4);
+      const availH = Math.max(200, rect.height - 4);
+      const target = Math.max(210, Math.min(Math.floor(Math.min(availW, availH)), 468));
+
+      const pad = Math.max(8, Math.round(target * 0.032));
+      const gap = Math.max(7, Math.round(target * 0.028));
+      const cell = Math.floor((target - 2 * pad - 3 * gap) / 4);
+      const exactBoard = 2 * pad + 3 * gap + 4 * cell;
+      cellStepPx = cell + gap;
+
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--board-px', `${exactBoard}px`);
+      rootStyle.setProperty('--pad-px', `${pad}px`);
+      rootStyle.setProperty('--gap-px', `${gap}px`);
+      rootStyle.setProperty('--cell-px', `${cell}px`);
+
+      // Update active tile pixel transforms cleanly without transition jitter
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const tile = grid[r][c];
+          if (tile) {
+            const el = tileEls.get(tile.id);
+            if (el) {
+              el.style.transition = 'none';
+              el.style.transform = tileTransform(r, c);
+              void el.offsetWidth;
+              el.style.transition = '';
+            }
+          }
+        }
+      }
+    }
+
+    const ro = new ResizeObserver(() => updateBoardMetrics());
+    ro.observe(stageArea);
+    window.addEventListener('resize', updateBoardMetrics);
+
+    function tileTransform(r, c) {
+      return `translate3d(${c * cellStepPx}px, ${r * cellStepPx}px, 0)`;
+    }
+
+    function tileClassForValue(val) {
+      if (val <= 2048) return `val-${val}`;
+      return val >= 10000 ? 'val-super digits-5' : 'val-super';
+    }
+
+    function clearGhosts() {
+      for (const el of activeGhosts) {
+        el.remove();
+      }
+      activeGhosts.clear();
+    }
+
+    function clearAllDomTiles() {
+      clearGhosts();
+      tileLayer.innerHTML = '';
+      fxLayer.innerHTML = '';
+      tileEls.clear();
+    }
+
+    function createTileElement(tile, animClass = '') {
+      const el = document.createElement('div');
+      el.className = 'tile';
+      if (animClass === 'is-merged') {
+        el.classList.add('tile-merged-top');
+      }
+      el.style.transform = tileTransform(tile.r, tile.c);
+
+      const inner = document.createElement('div');
+      inner.className = `tile-inner ${tileClassForValue(tile.value)}${animClass ? ' ' + animClass : ''}`;
+      inner.textContent = String(tile.value);
+      inner.addEventListener('animationend', () => {
+        inner.classList.remove('is-new', 'is-merged', 'is-restored');
+        el.classList.remove('tile-merged-top');
+      }, { once: true });
+
+      el.appendChild(inner);
+      tileLayer.appendChild(el);
+      tileEls.set(tile.id, el);
+      return el;
+    }
+
+    function spawnRandomTile(animate = true) {
+      const empty = [];
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (!grid[r][c]) empty.push([r, c]);
+        }
+      }
+      if (empty.length === 0) return null;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      const value = Math.random() < 0.9 ? 2 : 4;
+      const tile = { id: nextTileId++, value, r, c };
+      grid[r][c] = tile;
+      if (value > maxTile) maxTile = value;
+      createTileElement(tile, animate ? 'is-new' : '');
+      return tile;
+    }
+
+    function updateHud(scoreGain = 0) {
+      scoreVal.textContent = score.toLocaleString();
+      bestVal.textContent = hub.highScore.toLocaleString();
+      peakVal.textContent = maxTile.toLocaleString();
+      undoCount.textContent = String(undoStack.length);
+      undoBtn.disabled = undoStack.length === 0 || mode !== 'playing';
+
+      if (scoreGain > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'score-delta';
+        badge.textContent = `+${scoreGain}`;
+        scoreCard.appendChild(badge);
+        badge.addEventListener('animationend', () => badge.remove(), { once: true });
+      }
+    }
+
+    function spawnCellPopup(r, c, value) {
+      const pop = document.createElement('div');
+      pop.className = 'cell-pop';
+      pop.style.transform = tileTransform(r, c);
+      const chip = document.createElement('span');
+      chip.textContent = `+${value}`;
+      pop.appendChild(chip);
+      fxLayer.appendChild(pop);
+      chip.addEventListener('animationend', () => pop.remove(), { once: true });
+    }
+
+    function setOverlayVisibility() {
+      startOverlay.hidden = mode !== 'start';
+      victoryOverlay.hidden = mode !== 'victory';
+      pauseOverlay.hidden = mode !== 'paused';
+      gameOverOverlay.hidden = mode !== 'gameover';
+      renderPauseIcon(mode === 'paused');
+      undoBtn.disabled = undoStack.length === 0 || mode !== 'playing';
+    }
+
+    function startNewGame(skipStartOverlay = true) {
+      clearAllDomTiles();
+      grid = createEmptyGrid();
+      score = 0;
+      maxTile = 2;
+      moves = 0;
+      undoStack = [];
+      wonThisRun = false;
+      endlessMode = false;
+      mode = skipStartOverlay ? 'playing' : 'start';
+
+      updateBoardMetrics();
+      spawnRandomTile(false);
+      spawnRandomTile(true);
+
+      hub.reportScore(0, { maxTile, moves: 0 });
+      updateHud(0);
+      setOverlayVisibility();
+    }
+
+    function captureSnapshot() {
+      return {
+        cells: grid.map((row) => row.map((t) => (t ? t.value : 0))),
+        score,
+        maxTile,
+        moves,
+        wonThisRun,
+        endlessMode
+      };
+    }
+
+    function performUndo() {
+      if (mode !== 'playing' || undoStack.length === 0) return;
+      const snap = undoStack.pop();
+      clearAllDomTiles();
+      grid = createEmptyGrid();
+      score = snap.score;
+      maxTile = snap.maxTile;
+      moves = snap.moves;
+      wonThisRun = snap.wonThisRun;
+      endlessMode = snap.endlessMode;
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const val = snap.cells[r][c];
+          if (val > 0) {
+            const tile = { id: nextTileId++, value: val, r, c };
+            grid[r][c] = tile;
+            createTileElement(tile, 'is-restored');
+          }
+        }
+      }
+
+      hub.sfx.tone({ freq: 520, endFreq: 320, duration: 0.085, type: 'triangle', volume: 0.11 });
+      hub.reportScore(score, { maxTile, moves });
+      updateHud(0);
+    }
+
+    function hasMovesRemaining() {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const t = grid[r][c];
+          if (!t) return true;
+          if (r + 1 < SIZE && grid[r + 1][c] && grid[r + 1][c].value === t.value) return true;
+          if (c + 1 < SIZE && grid[r][c + 1] && grid[r][c + 1].value === t.value) return true;
+        }
+      }
+      return false;
+    }
+
+    function playMergeSfx(bestMergedValue) {
+      const tier = Math.max(0, Math.min(MERGE_NOTES.length - 1, Math.round(Math.log2(bestMergedValue)) - 2));
+      const baseFreq = MERGE_NOTES[tier];
+      hub.sfx.tone({ freq: baseFreq, endFreq: baseFreq * 1.04, duration: 0.11, type: 'triangle', volume: 0.14 });
+      hub.sfx.tone({ freq: baseFreq * 1.5, duration: 0.09, type: 'sine', volume: 0.08, delay: 0.025 });
+    }
+
+    function getLineCoords(dir, lineIdx) {
+      const coords = [];
+      for (let step = 0; step < SIZE; step++) {
+        if (dir === 'left') coords.push([lineIdx, step]);
+        else if (dir === 'right') coords.push([lineIdx, SIZE - 1 - step]);
+        else if (dir === 'up') coords.push([step, lineIdx]);
+        else if (dir === 'down') coords.push([SIZE - 1 - step, lineIdx]);
+      }
+      return coords;
+    }
+
+    /**
+     * Authentic 2048 Move Step:
+     * - Slides all tiles as far as possible along `dir`
+     * - Equal adjacent tiles merge ONCE per turn ([2,2,2,2] -> [4,4,0,0]; [2,2,4,0] -> [4,4,0,0])
+     * - Spawns a new tile (90% 2, 10% 4) ONLY if at least one tile moved or merged
+     */
+    function move(dir) {
+      if (mode === 'start') {
+        mode = 'playing';
+        setOverlayVisibility();
+      }
+      if (mode !== 'playing') return;
+
+      const preMoveSnapshot = captureSnapshot();
+      clearGhosts();
+
+      const nextGrid = createEmptyGrid();
+      const merges = [];
+      let moved = false;
+      let scoreGain = 0;
+      let bestMergedThisTurn = 0;
+
+      for (let line = 0; line < SIZE; line++) {
+        const coords = getLineCoords(dir, line);
+        const lineTiles = [];
+        for (const [r, c] of coords) {
+          if (grid[r][c]) lineTiles.push(grid[r][c]);
+        }
+
+        let writeIdx = 0;
+        let i = 0;
+        while (i < lineTiles.length) {
+          const [targetR, targetC] = coords[writeIdx];
+          const first = lineTiles[i];
+          const second = i + 1 < lineTiles.length ? lineTiles[i + 1] : null;
+
+          if (second && first.value === second.value) {
+            const mergedVal = first.value * 2;
+            const mergedTile = {
+              id: nextTileId++,
+              value: mergedVal,
+              r: targetR,
+              c: targetC
+            };
+            nextGrid[targetR][targetC] = mergedTile;
+            merges.push({
+              mergedTile,
+              sources: [first, second]
+            });
+
+            moved = true;
+            scoreGain += mergedVal;
+            if (mergedVal > bestMergedThisTurn) bestMergedThisTurn = mergedVal;
+            if (mergedVal > maxTile) maxTile = mergedVal;
+
+            i += 2; // Advance past both merged tiles so neither merges twice this turn
+          } else {
+            if (first.r !== targetR || first.c !== targetC) {
+              moved = true;
+            }
+            first.r = targetR;
+            first.c = targetC;
+            nextGrid[targetR][targetC] = first;
+            i += 1;
+          }
+          writeIdx += 1;
+        }
+      }
+
+      if (!moved) {
+        return;
+      }
+
+      // Commit undo snapshot (capped at 5)
+      undoStack.push(preMoveSnapshot);
+      if (undoStack.length > MAX_UNDOS) {
+        undoStack.shift();
+      }
+
+      grid = nextGrid;
+      moves += 1;
+      score += scoreGain;
+
+      // 1. Slide surviving unmerged tiles
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const tile = grid[r][c];
+          if (tile && tileEls.has(tile.id)) {
+            const el = tileEls.get(tile.id);
+            el.style.transform = tileTransform(r, c);
+          }
+        }
+      }
+
+      // 2. Slide source tiles into merge targets as ghosts, create merged tiles & +score badges
+      for (const { mergedTile, sources } of merges) {
+        for (const src of sources) {
+          const srcEl = tileEls.get(src.id);
+          if (srcEl) {
+            tileEls.delete(src.id);
+            srcEl.classList.add('tile-ghost');
+            srcEl.style.transform = tileTransform(mergedTile.r, mergedTile.c);
+            activeGhosts.add(srcEl);
+            setTimeout(() => {
+              if (activeGhosts.has(srcEl)) {
+                activeGhosts.delete(srcEl);
+                srcEl.remove();
+              }
+            }, 120);
+          }
+        }
+        createTileElement(mergedTile, 'is-merged');
+        spawnCellPopup(mergedTile.r, mergedTile.c, mergedTile.value);
+      }
+
+      // 3. Spawn 1 new tile (90% 2, 10% 4)
+      spawnRandomTile(true);
+
+      // 4. Audio & Hub live score report
+      if (bestMergedThisTurn > 0) {
+        playMergeSfx(bestMergedThisTurn);
+      } else {
+        hub.sfx.tone({ freq: 230, endFreq: 300, duration: 0.048, type: 'sine', volume: 0.075 });
+      }
+
+      const report = hub.reportScore(score, { maxTile, moves });
+      updateHud(scoreGain);
+
+      // 5. Check Victory (first time reaching 2048 in this run)
+      if (!wonThisRun && !endlessMode && maxTile >= 2048) {
+        wonThisRun = true;
+        mode = 'victory';
+        winScoreVal.textContent = score.toLocaleString();
+        winBestVal.textContent = report.highScore.toLocaleString();
+        hub.sfx.powerup();
+        setOverlayVisibility();
+        return;
+      }
+
+      // 6. Check Game Over
+      checkGameOverState();
+    }
+
+    function checkGameOverState() {
+      if (!hasMovesRemaining()) {
+        mode = 'gameover';
+        const res = hub.reportGameOver(score, { maxTile, moves });
+        bestVal.textContent = res.highScore.toLocaleString();
+        overScoreVal.textContent = score.toLocaleString();
+        overPeakVal.textContent = maxTile.toLocaleString();
+        gameOverSub.textContent = res.isNewRecord
+          ? `New High Score! You forged a ${maxTile} peak core in ${moves} moves.`
+          : `Grid saturated after ${moves} moves with a ${maxTile} peak core.`;
+        hub.sfx.gameover();
+        setOverlayVisibility();
+      }
+    }
+
+    function setPaused(shouldPause) {
+      if (shouldPause) {
+        if (mode === 'playing') {
+          modeBeforePause = 'playing';
+          mode = 'paused';
+          setOverlayVisibility();
+        }
+      } else if (mode === 'paused') {
+        mode = modeBeforePause || 'playing';
+        setOverlayVisibility();
+      }
+    }
+
+    function renderPauseIcon(isPaused) {
+      pauseBtn.setAttribute('aria-label', isPaused ? 'Resume game' : 'Pause game');
+      pauseIcon.innerHTML = isPaused
+        ? '<polygon points="7,5 19,12 7,19"/>'
+        : '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>';
+    }
+
+    function renderMuteIcon(isMuted) {
+      muteBtn.setAttribute('aria-label', isMuted ? 'Unmute sound' : 'Mute sound');
+      muteIcon.innerHTML = isMuted
+        ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+        : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+    }
+
+    // Keyboard Controls
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key;
+
+      if (key === 'p' || key === 'P' || key === 'Escape') {
+        if (mode === 'playing') setPaused(true);
+        else if (mode === 'paused') setPaused(false);
+        return;
+      }
+
+      if (key === 'm' || key === 'M') {
+        hub.toggleMute();
+        return;
+      }
+
+      if (mode === 'start' && (key === 'Enter' || key === ' ')) {
+        e.preventDefault();
+        hub.sfx.click();
+        mode = 'playing';
+        setOverlayVisibility();
+        return;
+      }
+
+      if (key === 'z' || key === 'Z' || key === 'Backspace') {
+        if (mode === 'playing') {
+          e.preventDefault();
+          performUndo();
+        }
+        return;
+      }
+
+      const dirMap = {
+        ArrowLeft: 'left', a: 'left', A: 'left',
+        ArrowRight: 'right', d: 'right', D: 'right',
+        ArrowUp: 'up', w: 'up', W: 'up',
+        ArrowDown: 'down', s: 'down', S: 'down'
+      };
+
+      const dir = dirMap[key];
+      if (dir) {
+        e.preventDefault();
+        move(dir);
+      }
+    });
+
+    // Smooth Pointer / Touch Swipe Detection
+    let activePointerId = null;
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeConsumed = false;
+
+    stageArea.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || e.target.closest('.overlay')) return;
+      activePointerId = e.pointerId;
+      swipeStartX = e.clientX;
+      swipeStartY = e.clientY;
+      swipeConsumed = false;
+      try {
+        stageArea.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture failure on synthetic events
+      }
+    });
+
+    stageArea.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointerId || swipeConsumed) return;
+      const dx = e.clientX - swipeStartX;
+      const dy = e.clientY - swipeStartY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+      // Trigger immediately once gesture crosses 34px with clear axis dominance
+      if (Math.max(absX, absY) >= 34 && Math.abs(absX - absY) > 8) {
+        swipeConsumed = true;
+        if (absX > absY) {
+          move(dx > 0 ? 'right' : 'left');
+        } else {
+          move(dy > 0 ? 'down' : 'up');
+        }
+      }
+    });
+
+    function finishSwipe(e) {
+      if (e.pointerId !== activePointerId) return;
+      if (!swipeConsumed) {
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        if (Math.max(absX, absY) >= 22) {
+          if (absX > absY) move(dx > 0 ? 'right' : 'left');
+          else move(dy > 0 ? 'down' : 'up');
+        }
+      }
+      activePointerId = null;
+      swipeConsumed = false;
+    }
+
+    stageArea.addEventListener('pointerup', finishSwipe);
+    stageArea.addEventListener('pointercancel', () => {
+      activePointerId = null;
+      swipeConsumed = false;
+    });
+
+    // UI Button Listeners
+    document.getElementById('startPlayBtn').addEventListener('click', () => {
+      hub.sfx.click();
+      mode = 'playing';
+      setOverlayVisibility();
+    });
+
+    undoBtn.addEventListener('click', () => {
+      performUndo();
+    });
+
+    newGameBtn.addEventListener('click', () => {
+      hub.sfx.click();
+      startNewGame(true);
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      hub.sfx.click();
+      if (mode === 'playing') setPaused(true);
+      else if (mode === 'paused') setPaused(false);
+    });
+
+    muteBtn.addEventListener('click', () => {
+      const muted = hub.toggleMute();
+      if (!muted) hub.sfx.click();
+    });
+
+    document.getElementById('keepPlayingBtn').addEventListener('click', () => {
+      hub.sfx.click();
+      endlessMode = true;
+      mode = 'playing';
+      setOverlayVisibility();
+      checkGameOverState();
+    });
+
+    document.getElementById('winNewGameBtn').addEventListener('click', () => {
+      hub.sfx.click();
+      startNewGame(true);
+    });
+
+    document.getElementById('resumeBtn').addEventListener('click', () => {
+      hub.sfx.click();
+      setPaused(false);
+    });
+
+    document.getElementById('pauseRestartBtn').addEventListener('click', () => {
+      hub.sfx.click();
+      startNewGame(true);
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      hub.sfx.click();
+      startNewGame(true);
+    });
+
+    // Boot initial game board behind Start Overlay
+    startNewGame(false);
+  </script>
+</body>
+</html>

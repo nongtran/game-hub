@@ -1,0 +1,238 @@
+{
+  "hubName": "Nexus Arcade",
+  "version": "1.0.0",
+  "totalGames": 8,
+  "categories": [
+    {
+      "id": "2D",
+      "label": "2D Arcade",
+      "count": 3
+    },
+    {
+      "id": "3D",
+      "label": "3D Worlds",
+      "count": 2
+    },
+    {
+      "id": "Adventure",
+      "label": "Adventure",
+      "count": 1
+    },
+    {
+      "id": "Puzzle",
+      "label": "Puzzle Classics",
+      "count": 2
+    }
+  ],
+  "games": [
+    {
+      "order": 1,
+      "id": "neon-snake",
+      "title": "Neon Snake",
+      "tagline": "High-voltage cyber serpent action with golden combo orbs and portal walls.",
+      "description": "Slither across a glowing neon grid to devour pulsing energy apples and timed golden orbs that supercharge your combo multiplier. Switch between Classic Walls and Wrap-Around Portal Walls for pure 60fps arcade thrills.",
+      "category": "2D",
+      "tags": [
+        "classic",
+        "arcade",
+        "snake",
+        "reflex",
+        "2d"
+      ],
+      "difficulty": "Easy",
+      "featured": true,
+      "accentColor": "#00f5d4",
+      "controls": [
+        "WASD / Arrow Keys to Steer",
+        "Swipe or On-Screen Touch Arrows",
+        "P / Esc to Pause, M to Mute"
+      ],
+      "entry": "./games/neon-snake/index.html",
+      "thumbnail": "./games/neon-snake/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 2,
+      "id": "2048-pulse",
+      "title": "2048 Pulse",
+      "tagline": "Neon-amber sliding tile fusion with tactical undo & endless overdrive",
+      "description": "Slide and fuse glowing cyber-amber tiles across a 4x4 energy matrix to forge the legendary 2048 core—then push past the limit into endless high-voltage tiers.",
+      "category": "Puzzle",
+      "tags": [
+        "puzzle",
+        "2048",
+        "numbers",
+        "strategy",
+        "logic"
+      ],
+      "difficulty": "Easy",
+      "featured": true,
+      "accentColor": "#f59e0b",
+      "controls": [
+        "Arrow Keys / WASD",
+        "Touch / Mouse Swipe",
+        "Z to Undo"
+      ],
+      "entry": "./games/2048-pulse/index.html",
+      "thumbnail": "./games/2048-pulse/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 3,
+      "id": "brick-breaker",
+      "title": "Brick Breaker DX",
+      "tagline": "Shatter 5 neon fortresses with multi-ball chaos, twin laser blasters, and precision paddle physics.",
+      "description": "Smash through five handcrafted cyber stages packed with multi-hit armored bricks, spark-showering steel bumpers, and a radiant Boss Core. Catch falling power-up capsules to unleash twin auto-lasers, expanded paddles, and multi-ball mayhem.",
+      "category": "2D",
+      "tags": [
+        "classic",
+        "arcade",
+        "breakout",
+        "action",
+        "2d"
+      ],
+      "difficulty": "Medium",
+      "featured": false,
+      "accentColor": "#f43f5e",
+      "controls": [
+        "Mouse / Touch Drag to Aim Paddle",
+        "A / D or Left / Right Arrows",
+        "Space / Tap to Launch Ball"
+      ],
+      "entry": "./games/brick-breaker/index.html",
+      "thumbnail": "./games/brick-breaker/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 4,
+      "id": "cyber-runner-3d",
+      "title": "Cyber Runner 3D",
+      "tagline": "Blaze down a synthwave 3D neon highway at breakneck velocity",
+      "description": "Pilot a sleek 3D hover-interceptor down an endless three-lane synthwave grid. Bank smoothly between lanes, vault low plasma barriers, duck beneath overhead laser gates, collect spinning energy crystals, and deploy holo-shields as speed escalates.",
+      "category": "3D",
+      "tags": [
+        "3d",
+        "webgl",
+        "runner",
+        "synthwave",
+        "reflex"
+      ],
+      "difficulty": "Medium",
+      "featured": true,
+      "accentColor": "#ec4899",
+      "controls": [
+        "A / D or Left / Right: Switch Lanes",
+        "W / Up / Space: Jump",
+        "S / Down: Slide / Duck",
+        "Swipe or On-Screen Touch Pad"
+      ],
+      "entry": "./games/cyber-runner-3d/index.html",
+      "thumbnail": "./games/cyber-runner-3d/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 5,
+      "id": "flappy-cyber",
+      "title": "Flappy Cyber",
+      "tagline": "Thread neon plasma gates across a parallax cyber-metropolis",
+      "description": "Pilot an agile cyber-wing drone through glowing energy conduits in a synthwave skyline. Master snappy thruster impulses, adapt to oscillating gates at high altitudes, and earn Bronze, Silver, Gold, or Platinum flight medals.",
+      "category": "2D",
+      "tags": [
+        "2d",
+        "arcade",
+        "flappy",
+        "reflex",
+        "endless"
+      ],
+      "difficulty": "Medium",
+      "featured": false,
+      "accentColor": "#38bdf8",
+      "controls": [
+        "Space / Up Arrow / W: Thruster Flap",
+        "Click / Tap Anywhere: Thruster Flap"
+      ],
+      "entry": "./games/flappy-cyber/index.html",
+      "thumbnail": "./games/flappy-cyber/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 6,
+      "id": "tetri-pulse",
+      "title": "TetriPulse",
+      "tagline": "Master the 10×20 neon matrix with hold slots, ghost projection, and hard-drop combos",
+      "description": "The iconic falling-block puzzle engineered with a fair 7-bag piece generator, wall-kick rotation, ghost landing projection, hold slot, next-3 queue, and escalating gravity levels.",
+      "category": "Puzzle",
+      "tags": [
+        "puzzle",
+        "blocks",
+        "matrix",
+        "classic",
+        "strategy"
+      ],
+      "difficulty": "Medium",
+      "featured": false,
+      "accentColor": "#a855f7",
+      "controls": [
+        "Left / Right / A / D: Move",
+        "Up / W / X: Rotate · Z: Rotate CCW",
+        "Down / S: Soft Drop · Space: Hard Drop",
+        "C / Shift: Hold Piece"
+      ],
+      "entry": "./games/tetri-pulse/index.html",
+      "thumbnail": "./games/tetri-pulse/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 7,
+      "id": "stack-tower-3d",
+      "title": "Stack Tower 3D",
+      "tagline": "Slice, snap, and build a sky-high isometric 3D prism tower",
+      "description": "Drop gliding 3D slabs with pinpoint timing in an isometric WebGL world. Overhanging edges shear off and tumble down with real gravity, while consecutive perfect drops trigger ascending harmonic pitches, glowing shockwave rings, and slab expansion.",
+      "category": "3D",
+      "tags": [
+        "3d",
+        "webgl",
+        "isometric",
+        "timing",
+        "arcade"
+      ],
+      "difficulty": "Easy",
+      "featured": false,
+      "accentColor": "#06b6d4",
+      "controls": [
+        "Space / Enter / Down Arrow: Drop Slab",
+        "Click / Tap Anywhere: Drop Slab"
+      ],
+      "entry": "./games/stack-tower-3d/index.html",
+      "thumbnail": "./games/stack-tower-3d/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 8,
+      "id": "dungeon-echoes",
+      "title": "Dungeon of Echoes",
+      "tagline": "Explore torchlit ruins, battle monsters, unlock relics, and conquer floor guardians",
+      "description": "A top-down action-adventure dungeon crawler featuring multi-room procedural floors, real-time sword & dash combat, treasure chests, keys, and boss battles.",
+      "category": "Adventure",
+      "tags": [
+        "adventure",
+        "rpg",
+        "dungeon",
+        "roguelike",
+        "action"
+      ],
+      "difficulty": "Medium",
+      "featured": true,
+      "accentColor": "#10b981",
+      "controls": [
+        "WASD / Arrows to Move",
+        "Space / J to Slash",
+        "Shift / K to Dash",
+        "Touch Pad + Buttons"
+      ],
+      "entry": "./games/dungeon-echoes/index.html",
+      "thumbnail": "./games/dungeon-echoes/thumb.svg",
+      "version": "1.0.0"
+    }
+  ]
+}

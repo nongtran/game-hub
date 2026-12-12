@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070816"/>
+      <stop offset="100%" stop-color="#1a1038"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0c1124"/>
+      <stop offset="100%" stop-color="#090c1a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+
+  <!-- Ambient Glows -->
+  <circle cx="320" cy="180" r="150" fill="#a855f7" opacity="0.14"/>
+  <circle cx="210" cy="120" r="95" fill="#22d3ee" opacity="0.1"/>
+
+  <!-- Matrix Well -->
+  <rect x="215" y="22" width="210" height="316" rx="10" fill="url(#board)" stroke="#a855f7" stroke-width="2.5" stroke-opacity="0.65"/>
+
+  <!-- Grid Lines -->
+  <g stroke="#1e293b" stroke-width="1" opacity="0.7">
+    <line x1="257" y1="24" x2="257" y2="336"/>
+    <line x1="299" y1="24" x2="299" y2="336"/>
+    <line x1="341" y1="24" x2="341" y2="336"/>
+    <line x1="383" y1="24" x2="383" y2="336"/>
+    <line x1="217" y1="86" x2="423" y2="86"/>
+    <line x1="217" y1="149" x2="423" y2="149"/>
+    <line x1="217" y1="212" x2="423" y2="212"/>
+    <line x1="217" y1="275" x2="423" y2="275"/>
+  </g>
+
+  <!-- Active Falling T-Piece -->
+  <g fill="#a855f7" stroke="#e9d5ff" stroke-width="1.5">
+    <rect x="280" y="76" width="20" height="20" rx="3"/>
+    <rect x="301" y="76" width="20" height="20" rx="3"/>
+    <rect x="322" y="76" width="20" height="20" rx="3"/>
+    <rect x="301" y="55" width="20" height="20" rx="3"/>
+  </g>
+
+  <!-- Ghost T-Piece -->
+  <g fill="none" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.65">
+    <rect x="280" y="232" width="20" height="20" rx="3"/>
+    <rect x="301" y="232" width="20" height="20" rx="3"/>
+    <rect x="322" y="232" width="20" height="20" rx="3"/>
+    <rect x="301" y="211" width="20" height="20" rx="3"/>
+  </g>
+
+  <!-- Stacked Bottom Blocks -->
+  <g stroke-width="1.4">
+    <!-- Cyan I -->
+    <g fill="#06b6d4" stroke="#a5f3fc">
+      <rect x="217" y="316" width="20" height="20" rx="3"/>
+      <rect x="238" y="316" width="20" height="20" rx="3"/>
+      <rect x="259" y="316" width="20" height="20" rx="3"/>
+      <rect x="280" y="316" width="20" height="20" rx="3"/>
+    </g>
+    <!-- Amber L -->
+    <g fill="#f59e0b" stroke="#fde68a">
+      <rect x="322" y="316" width="20" height="20" rx="3"/>
+      <rect x="343" y="316" width="20" height="20" rx="3"/>
+      <rect x="364" y="316" width="20" height="20" rx="3"/>
+      <rect x="364" y="295" width="20" height="20" rx="3"/>
+    </g>
+    <!-- Emerald S -->
+    <g fill="#10b981" stroke="#a7f3d0">
+      <rect x="238" y="295" width="20" height="20" rx="3"/>
+      <rect x="259" y="295" width="20" height="20" rx="3"/>
+      <rect x="259" y="274" width="20" height="20" rx="3"/>
+      <rect x="280" y="274" width="20" height="20" rx="3"/>
+    </g>
+    <!-- Rose Z -->
+    <g fill="#f43f5e" stroke="#fecdd3">
+      <rect x="385" y="316" width="20" height="20" rx="3"/>
+      <rect x="404" y="316" width="19" height="20" rx="3"/>
+      <rect x="385" y="295" width="20" height="20" rx="3"/>
+      <rect x="404" y="274" width="19" height="20" rx="3"/>
+    </g>
+  </g>
+
+  <!-- Side Hold & Next Panels -->
+  <rect x="112" y="42" width="84" height="76" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.8"/>
+  <text x="154" y="61" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700" text-anchor="middle">HOLD</text>
+  <g fill="#eab308" stroke="#fef08a" stroke-width="1.2">
+    <rect x="137" y="72" width="16" height="16" rx="2"/>
+    <rect x="155" y="72" width="16" height="16" rx="2"/>
+    <rect x="137" y="90" width="16" height="16" rx="2"/>
+    <rect x="155" y="90" width="16" height="16" rx="2"/>
+  </g>
+
+  <rect x="444" y="42" width="84" height="132" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.8"/>
+  <text x="486" y="61" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="700" text-anchor="middle">NEXT</text>
+  <g fill="#22d3ee" stroke="#bae6fd" stroke-width="1.1">
+    <rect x="456" y="80" width="14" height="14" rx="2"/>
+    <rect x="471" y="80" width="14" height="14" rx="2"/>
+    <rect x="486" y="80" width="14" height="14" rx="2"/>
+    <rect x="501" y="80" width="14" height="14" rx="2"/>
+  </g>
+  <g fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.1">
+    <rect x="466" y="118" width="14" height="14" rx="2"/>
+    <rect x="466" y="133" width="14" height="14" rx="2"/>
+    <rect x="481" y="133" width="14" height="14" rx="2"/>
+    <rect x="496" y="133" width="14" height="14" rx="2"/>
+  </g>
+</svg>

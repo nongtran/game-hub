@@ -1,0 +1,25 @@
+{
+  "order": 7,
+  "id": "stack-tower-3d",
+  "title": "Stack Tower 3D",
+  "tagline": "Slice, snap, and build a sky-high isometric 3D prism tower",
+  "description": "Drop gliding 3D slabs with pinpoint timing in an isometric WebGL world. Overhanging edges shear off and tumble down with real gravity, while consecutive perfect drops trigger ascending harmonic pitches, glowing shockwave rings, and slab expansion.",
+  "category": "3D",
+  "tags": [
+    "3d",
+    "webgl",
+    "isometric",
+    "timing",
+    "arcade"
+  ],
+  "difficulty": "Easy",
+  "featured": false,
+  "accentColor": "#06b6d4",
+  "controls": [
+    "Space / Enter / Down Arrow: Drop Slab",
+    "Click / Tap Anywhere: Drop Slab"
+  ],
+  "entry": "./games/stack-tower-3d/index.html",
+  "thumbnail": "./games/stack-tower-3d/thumb.svg",
+  "version": "1.0.0"
+}

@@ -1,0 +1,20 @@
+{
+  "order": 1,
+  "id": "neon-snake",
+  "title": "Neon Snake",
+  "tagline": "High-voltage cyber serpent action with golden combo orbs and portal walls.",
+  "description": "Slither across a glowing neon grid to devour pulsing energy apples and timed golden orbs that supercharge your combo multiplier. Switch between Classic Walls and Wrap-Around Portal Walls for pure 60fps arcade thrills.",
+  "category": "2D",
+  "tags": ["classic", "arcade", "snake", "reflex", "2d"],
+  "difficulty": "Easy",
+  "featured": true,
+  "accentColor": "#00f5d4",
+  "controls": [
+    "WASD / Arrow Keys to Steer",
+    "Swipe or On-Screen Touch Arrows",
+    "P / Esc to Pause, M to Mute"
+  ],
+  "entry": "./games/neon-snake/index.html",
+  "thumbnail": "./games/neon-snake/thumb.svg",
+  "version": "1.0.0"
+}

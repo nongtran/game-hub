@@ -1,0 +1,25 @@
+{
+  "order": 5,
+  "id": "flappy-cyber",
+  "title": "Flappy Cyber",
+  "tagline": "Thread neon plasma gates across a parallax cyber-metropolis",
+  "description": "Pilot an agile cyber-wing drone through glowing energy conduits in a synthwave skyline. Master snappy thruster impulses, adapt to oscillating gates at high altitudes, and earn Bronze, Silver, Gold, or Platinum flight medals.",
+  "category": "2D",
+  "tags": [
+    "2d",
+    "arcade",
+    "flappy",
+    "reflex",
+    "endless"
+  ],
+  "difficulty": "Medium",
+  "featured": false,
+  "accentColor": "#38bdf8",
+  "controls": [
+    "Space / Up Arrow / W: Thruster Flap",
+    "Click / Tap Anywhere: Thruster Flap"
+  ],
+  "entry": "./games/flappy-cyber/index.html",
+  "thumbnail": "./games/flappy-cyber/thumb.svg",
+  "version": "1.0.0"
+}

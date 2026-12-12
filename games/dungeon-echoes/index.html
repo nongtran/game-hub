@@ -1,0 +1,3553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dungeon of Echoes — Action-Adventure RPG</title>
+  <style>
+    :root {
+      --bg-deep: #04080d;
+      --bg-panel: rgba(8, 16, 23, 0.88);
+      --border-emerald: rgba(16, 185, 129, 0.38);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-pale: #a7f3d0;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --crimson: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --target-size: 34px;
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 35%, #0b1922 0%, #04080d 78%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    /* Top HUD Bar */
+    .hud-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      background: rgba(5, 11, 17, 0.92);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.24);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      min-inline-size: 0;
+    }
+
+    .hearts-strip {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0.22rem 0.5rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 999px;
+    }
+
+    .heart-svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.18s ease;
+    }
+
+    .heart-svg.low-pulse {
+      animation: pulseHeart 0.75s infinite alternate;
+    }
+
+    @keyframes pulseHeart {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.18); }
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.22rem 0.55rem;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      font-size: clamp(0.72rem, 0.66rem + 0.25vw, 0.82rem);
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .stat-pill svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill.floor-pill {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald-pale);
+      background: rgba(6, 78, 59, 0.38);
+    }
+
+    .stat-pill.key-pill {
+      border-color: rgba(148, 163, 184, 0.24);
+      color: #64748b;
+      transition: all 0.25s ease;
+    }
+
+    .stat-pill.key-pill.has-key {
+      border-color: rgba(251, 191, 36, 0.75);
+      background: rgba(120, 53, 15, 0.45);
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.32);
+    }
+
+    .stat-pill.score-pill {
+      border-color: rgba(52, 211, 153, 0.35);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-val {
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+
+    .best-val {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      margin-left: 0.2rem;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--target-size);
+      min-height: var(--target-size);
+      padding: 0.3rem;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.82);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--emerald-bright);
+      outline-offset: 2px;
+    }
+
+    .icon-btn.active {
+      border-color: var(--emerald-bright);
+      color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Stage Container */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem;
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      aspect-ratio: 1088 / 704;
+      border-radius: 12px;
+      border: 1.5px solid rgba(16, 185, 129, 0.3);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.75), 0 0 28px rgba(16, 185, 129, 0.08);
+      background: #060d13;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Modal Overlays (Start, Pause, Game Over) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: radial-gradient(circle at 50% 45%, rgba(6, 15, 22, 0.76), rgba(3, 7, 12, 0.92));
+      backdrop-filter: blur(5px);
+      z-index: 30;
+      transition: opacity 0.22s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: min(94vw, 520px);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(10, 22, 31, 0.96), rgba(6, 12, 18, 0.98));
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      border-radius: 18px;
+      padding: clamp(1.1rem, 2.5vw, 1.75rem);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(16, 185, 129, 0.14);
+      text-align: center;
+    }
+
+    .crest-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.26), rgba(6, 78, 59, 0.15));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      margin-bottom: 0.65rem;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .crest-badge svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-title {
+      font-size: clamp(1.45rem, 1.1rem + 1.8vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-desc {
+      font-size: clamp(0.84rem, 0.8rem + 0.25vw, 0.94rem);
+      line-height: 1.48;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+      text-align: left;
+    }
+
+    .ctrl-box {
+      padding: 0.55rem 0.68rem;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .ctrl-key {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--emerald-pale);
+      margin-bottom: 0.12rem;
+    }
+
+    .ctrl-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .summary-stat {
+      padding: 0.65rem;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .summary-stat .label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .summary-stat .value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-stat.highlight {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(6, 78, 59, 0.28);
+    }
+
+    .summary-stat.highlight .value {
+      color: var(--emerald-bright);
+    }
+
+    .record-tag {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      margin-bottom: 0.75rem;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef08a;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .record-tag.hidden {
+      display: none;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 46px;
+      padding: 0.7rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #6ee7b7;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:active {
+      transform: translateY(1px);
+    }
+
+    .primary-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 3px;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0.7rem 1.2rem;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    /* Touch Controls Overlay */
+    .touch-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      display: none;
+    }
+
+    .touch-layer.visible {
+      display: block;
+    }
+
+    .joystick-zone {
+      position: absolute;
+      left: max(14px, env(safe-area-inset-left, 14px));
+      bottom: max(14px, env(safe-area-inset-bottom, 14px));
+      width: 136px;
+      height: 136px;
+      pointer-events: auto;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .joy-base {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(8, 18, 26, 0.56);
+      border: 2px solid rgba(52, 211, 153, 0.38);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .joy-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #6ee7b7, #059669);
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.5);
+      pointer-events: none;
+    }
+
+    .action-pad {
+      position: absolute;
+      right: max(16px, env(safe-area-inset-right, 16px));
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .touch-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border-radius: 50%;
+      border: 2px solid rgba(52, 211, 153, 0.65);
+      background: rgba(6, 28, 24, 0.72);
+      color: #ecfdf5;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .touch-action-btn.dash-btn {
+      width: 64px;
+      height: 64px;
+      border-color: rgba(56, 189, 248, 0.7);
+      background: rgba(12, 28, 46, 0.75);
+    }
+
+    .touch-action-btn.slash-btn {
+      width: 78px;
+      height: 78px;
+      border-color: rgba(52, 211, 153, 0.85);
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.42), rgba(6, 42, 34, 0.82));
+    }
+
+    .touch-action-btn:active,
+    .touch-action-btn.pressed {
+      transform: scale(0.93);
+      filter: brightness(1.22);
+    }
+
+    .touch-action-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    @media (max-width: 620px) {
+      .hud-bar {
+        padding: 0.35rem 0.5rem;
+        gap: 0.35rem;
+      }
+      .stat-pill.hide-xs {
+        display: none;
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-bar" aria-label="Dungeon Status Bar">
+      <div class="hud-group">
+        <div class="hearts-strip" id="heartsStrip" aria-label="Hero Health"></div>
+
+        <div class="stat-pill floor-pill" title="Current Dungeon Floor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 20h4v-4h4v-4h4V8h4"/>
+          </svg>
+          <span id="floorText">FL 1</span>
+        </div>
+
+        <div class="stat-pill key-pill" id="keyPill" title="Floor Golden Key Status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="7.5" cy="12" r="4"/>
+            <path d="M11.5 12H21M18 12v3.5M15 12v2.5"/>
+          </svg>
+          <span id="keyText">No Key</span>
+        </div>
+
+        <div class="stat-pill hide-xs" title="Sword Attack Power">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" aria-hidden="true">
+            <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/>
+            <path d="M13 19l6-6M16 16l4 4"/>
+          </svg>
+          <span id="atkText">ATK 2</span>
+        </div>
+
+        <div class="stat-pill hide-xs" title="Boot Speed Tier">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" aria-hidden="true">
+            <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+          </svg>
+          <span id="spdText">SPD 1</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="stat-pill score-pill">
+          <span>SCORE</span>
+          <span class="score-val" id="scoreText">0</span>
+          <span class="best-val" id="bestText">BEST 0</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="touchToggleBtn" aria-label="Toggle On-Screen Touch Controls" title="Toggle Touch Pad">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <path d="M6 12h4M8 10v4"/>
+            <circle cx="15.5" cy="11" r="1" fill="currentColor"/>
+            <circle cx="18" cy="13" r="1" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="pauseBtn" aria-label="Pause Game" title="Pause (P)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1"/>
+            <rect x="14" y="5" width="4" height="14" rx="1"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="muteBtn" aria-label="Toggle Sound" title="Mute / Unmute (M)">
+          <svg id="muteIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.8 9.8 0 0 1 0 14"/>
+          </svg>
+          <svg id="muteIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true" style="display:none">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="1088" height="704" aria-label="Dungeon of Echoes game world"></canvas>
+
+      <!-- Touch Virtual Controls -->
+      <div class="touch-layer" id="touchLayer">
+        <div class="joystick-zone" id="joystickZone" aria-label="Movement Joystick">
+          <div class="joy-base" id="joyBase">
+            <div class="joy-knob" id="joyKnob"></div>
+          </div>
+        </div>
+
+        <div class="action-pad">
+          <button type="button" class="touch-action-btn dash-btn" id="touchDashBtn" aria-label="Shadow Dash">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" aria-hidden="true">
+              <path d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/>
+            </svg>
+            <span>DASH</span>
+          </button>
+          <button type="button" class="touch-action-btn slash-btn" id="touchSlashBtn" aria-label="Energy Sword Slash">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2.3" aria-hidden="true">
+              <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/>
+              <path d="M13 19l6-6M16 16l4 4"/>
+            </svg>
+            <span>SLASH</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start Screen Overlay -->
+      <div class="overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+        <div class="modal-card">
+          <div class="crest-badge" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3L27 9.5v13L16 29 5 22.5v-13L16 3z" stroke="#34d399" stroke-width="2" fill="rgba(16,185,129,0.12)"/>
+              <path d="M16 7v15M11 19l5 5 5-5M12 10h8" stroke="#a7f3d0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="eyebrow">Action-Adventure Roguelike</div>
+          <h1 class="modal-title" id="startTitle">Dungeon of Echoes</h1>
+          <p class="modal-desc">
+            Venture through torchlit procedural ruins, claim ancient chest relics, recover each floor's Golden Key, and vanquish the Rune Guardian every 3rd floor.
+          </p>
+
+          <div class="controls-grid">
+            <div class="ctrl-box">
+              <span class="ctrl-key">WASD / Arrow Keys</span>
+              <span class="ctrl-label">8-Directional Move</span>
+            </div>
+            <div class="ctrl-box">
+              <span class="ctrl-key">Space / J / Click</span>
+              <span class="ctrl-label">Energy Sword Arc Slash</span>
+            </div>
+            <div class="ctrl-box">
+              <span class="ctrl-key">Shift / K / Right-Click</span>
+              <span class="ctrl-label">Shadow Dash (Invulnerable)</span>
+            </div>
+            <div class="ctrl-box">
+              <span class="ctrl-key">Touch Joystick + Pad</span>
+              <span class="ctrl-label">Full Mobile Combat</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="primary-btn" id="startGameBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20"/>
+              </svg>
+              <span>ENTER THE RUINS</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="pauseOverlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+        <div class="modal-card">
+          <div class="eyebrow">Expedition Halted</div>
+          <h2 class="modal-title" id="pauseTitle">Paused</h2>
+          <p class="modal-desc">Catch your breath in the torchlight. Your relics and dungeon map await.</p>
+          <div class="btn-row">
+            <button type="button" class="primary-btn" id="resumeBtn">RESUME QUEST</button>
+            <button type="button" class="secondary-btn" id="restartFromPauseBtn">NEW EXPEDITION</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="gameOverOverlay" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+        <div class="modal-card">
+          <div class="eyebrow">Fallen in the Depths</div>
+          <h2 class="modal-title" id="overTitle">Echoes Claimed You</h2>
+          <div class="record-tag hidden" id="newRecordTag">New High Score</div>
+
+          <div class="summary-grid">
+            <div class="summary-stat highlight">
+              <span class="label">Final Score</span>
+              <span class="value" id="finalScoreVal">0</span>
+            </div>
+            <div class="summary-stat">
+              <span class="label">Best Score</span>
+              <span class="value" id="finalBestVal">0</span>
+            </div>
+            <div class="summary-stat">
+              <span class="label">Floor Reached</span>
+              <span class="value" id="finalFloorVal">1</span>
+            </div>
+            <div class="summary-stat">
+              <span class="label">Monsters &amp; Relics</span>
+              <span class="value" id="finalKillsVal">0 / 0</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="primary-btn" id="playAgainBtn">DESCEND AGAIN</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { HubBridge } from '../sdk/hub-bridge.js';
+
+    /* =========================================================================
+       CONSTANTS & DIMENSIONS
+       ========================================================================= */
+    const COLS = 17;
+    const ROWS = 11;
+    const TILE = 64;
+    const LOGICAL_W = COLS * TILE; // 1088
+    const LOGICAL_H = ROWS * TILE; // 704
+
+    const TILE_FLOOR = 0;
+    const TILE_WALL = 1;
+    const TILE_DOOR = 2;
+    const TILE_PILLAR = 3;
+
+    const DIRS = [
+      { key: 'N', dx: 0, dy: -1, opp: 'S' },
+      { key: 'S', dx: 0, dy: 1, opp: 'N' },
+      { key: 'W', dx: -1, dy: 0, opp: 'E' },
+      { key: 'E', dx: 1, dy: 0, opp: 'W' }
+    ];
+
+    const FLOOR_NAMES = [
+      'Mossy Antechamber',
+      'Sunken Catacombs',
+      'Sanctum of the Rune Warden',
+      'Obsidian Reliquary',
+      'Vault of Whispers',
+      'Citadel of the Arch-Guardian',
+      'Abyssal Cloister',
+      'Forgotten Ossuary',
+      'Throne of Eternal Echoes'
+    ];
+
+    const RELIC_POOL = [
+      {
+        id: 'atk',
+        name: 'Sunforged Edge',
+        desc: '+1 Attack Power',
+        color: '#34d399',
+        apply: (h) => { h.atk += 1; }
+      },
+      {
+        id: 'hearts',
+        name: 'Heartstone Vessel',
+        desc: '+2 Max Hearts & Heal',
+        color: '#fb7185',
+        apply: (h) => { h.maxHp += 2; h.hp = Math.min(h.maxHp, h.hp + 2); }
+      },
+      {
+        id: 'boots',
+        name: 'Swift Boots',
+        desc: '+18% Move Speed & Quick Dash',
+        color: '#38bdf8',
+        apply: (h) => { h.speedTier += 1; h.speed += 44; h.dashCooldownMax = Math.max(0.42, h.dashCooldownMax - 0.13); }
+      },
+      {
+        id: 'blade',
+        name: 'Wide Blade',
+        desc: '+28% Sword Reach & Crescent',
+        color: '#fde047',
+        apply: (h) => { h.bladeTier += 1; h.slashReach += 24; h.slashHalfArc += 0.24; }
+      }
+    ];
+
+    /* =========================================================================
+       DOM ELEMENTS & CANVAS SETUP
+       ========================================================================= */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const heartsStrip = document.getElementById('heartsStrip');
+    const floorText = document.getElementById('floorText');
+    const keyPill = document.getElementById('keyPill');
+    const keyText = document.getElementById('keyText');
+    const atkText = document.getElementById('atkText');
+    const spdText = document.getElementById('spdText');
+    const scoreText = document.getElementById('scoreText');
+    const bestText = document.getElementById('bestText');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const resumeBtn = document.getElementById('resumeBtn');
+    const restartFromPauseBtn = document.getElementById('restartFromPauseBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    const pauseBtn = document.getElementById('pauseBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const muteIconOn = document.getElementById('muteIconOn');
+    const muteIconOff = document.getElementById('muteIconOff');
+    const touchToggleBtn = document.getElementById('touchToggleBtn');
+    const touchLayer = document.getElementById('touchLayer');
+
+    const joystickZone = document.getElementById('joystickZone');
+    const joyKnob = document.getElementById('joyKnob');
+    const touchSlashBtn = document.getElementById('touchSlashBtn');
+    const touchDashBtn = document.getElementById('touchDashBtn');
+
+    const finalScoreVal = document.getElementById('finalScoreVal');
+    const finalBestVal = document.getElementById('finalBestVal');
+    const finalFloorVal = document.getElementById('finalFloorVal');
+    const finalKillsVal = document.getElementById('finalKillsVal');
+    const newRecordTag = document.getElementById('newRecordTag');
+
+    function syncCanvasDPR() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = LOGICAL_W * dpr;
+      const targetH = LOGICAL_H * dpr;
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    syncCanvasDPR();
+    window.addEventListener('resize', syncCanvasDPR);
+
+    /* =========================================================================
+       GAME STATE & HUB BRIDGE
+       ========================================================================= */
+    const state = {
+      phase: 'start', // 'start' | 'playing' | 'paused' | 'transition' | 'gameover'
+      score: 0,
+      floor: 1,
+      hasKey: false,
+      monstersSlain: 0,
+      relicsFound: 0,
+      relicCursor: 0,
+      slashCounter: 0,
+      time: 0,
+      shakeTimer: 0,
+      shakeMag: 0,
+      roomFade: 0,
+      transitionTimer: 0,
+      transitionTitle: '',
+      toastText: '',
+      toastSub: '',
+      toastColor: '#34d399',
+      toastTimer: 0,
+      rooms: new Map(), // "gx,gy" -> Room
+      currentRoom: null,
+      particles: [],
+      floatTexts: [],
+      projectiles: [],
+      afterimages: []
+    };
+
+    const hero = {
+      x: LOGICAL_W / 2,
+      y: LOGICAL_H / 2,
+      r: 18,
+      vx: 0,
+      vy: 0,
+      facingX: 1,
+      facingY: 0,
+      facingAngle: 0,
+      hp: 5,
+      maxHp: 5,
+      atk: 2,
+      speed: 255,
+      speedTier: 1,
+      bladeTier: 1,
+      slashReach: 90,
+      slashHalfArc: 1.18, // ~67 deg
+      slashTimer: 0,
+      slashCooldown: 0,
+      slashAngle: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
+      dashCooldownMax: 0.84,
+      dashDirX: 1,
+      dashDirY: 0,
+      afterimageTick: 0,
+      invulnTimer: 0,
+      roomGraceTimer: 0,
+      walkCycle: 0
+    };
+
+    const hub = new HubBridge({
+      gameId: 'dungeon-echoes',
+      onRestart: () => {
+        startNewRun();
+      },
+      onPauseChange: (paused) => {
+        if (paused && state.phase === 'playing') {
+          setPaused(true, false);
+        } else if (!paused && state.phase === 'paused') {
+          setPaused(false, false);
+        }
+      },
+      onMuteChange: (muted) => {
+        updateMuteUI(muted);
+      }
+    });
+
+    function updateMuteUI(muted) {
+      muteIconOn.style.display = muted ? 'none' : 'block';
+      muteIconOff.style.display = muted ? 'block' : 'none';
+      muteBtn.classList.toggle('active', !muted);
+    }
+    updateMuteUI(hub.muted);
+    bestText.textContent = `BEST ${hub.highScore}`;
+
+    /* =========================================================================
+       CUSTOM SYNTHESIZED DUNGEON SFX (VIA hub.sfx)
+       ========================================================================= */
+    const sfx = {
+      slash() {
+        hub.sfx.tone({ freq: 420, endFreq: 165, duration: 0.11, type: 'triangle', volume: 0.13 });
+        hub.sfx.tone({ freq: 780, endFreq: 310, duration: 0.08, type: 'sine', volume: 0.08, delay: 0.015 });
+      },
+      dash() {
+        hub.sfx.tone({ freq: 210, endFreq: 540, duration: 0.12, type: 'sine', volume: 0.12 });
+      },
+      enemyHit() {
+        hub.sfx.tone({ freq: 230, endFreq: 95, duration: 0.09, type: 'square', volume: 0.11 });
+      },
+      enemyKill() {
+        hub.sfx.tone({ freq: 300, endFreq: 580, duration: 0.11, type: 'triangle', volume: 0.12 });
+      },
+      urnBreak() {
+        hub.sfx.tone({ freq: 340, endFreq: 110, duration: 0.08, type: 'sawtooth', volume: 0.09 });
+      },
+      heroHurt() {
+        hub.sfx.hit();
+      },
+      gem() {
+        hub.sfx.tone({ freq: 680, endFreq: 1040, duration: 0.08, type: 'triangle', volume: 0.11 });
+      },
+      potion() {
+        hub.sfx.tone({ freq: 440, endFreq: 660, duration: 0.1, type: 'sine', volume: 0.13 });
+        hub.sfx.tone({ freq: 660, endFreq: 880, duration: 0.14, type: 'sine', volume: 0.13, delay: 0.08 });
+      },
+      keyFanfare() {
+        hub.sfx.tone({ freq: 523, duration: 0.09, type: 'triangle', volume: 0.14, delay: 0 });
+        hub.sfx.tone({ freq: 659, duration: 0.09, type: 'triangle', volume: 0.14, delay: 0.08 });
+        hub.sfx.tone({ freq: 784, duration: 0.1, type: 'triangle', volume: 0.15, delay: 0.16 });
+        hub.sfx.tone({ freq: 1046, duration: 0.24, type: 'triangle', volume: 0.16, delay: 0.25 });
+      },
+      roomClear() {
+        hub.sfx.tone({ freq: 494, duration: 0.08, type: 'sine', volume: 0.11, delay: 0 });
+        hub.sfx.tone({ freq: 740, duration: 0.16, type: 'triangle', volume: 0.13, delay: 0.07 });
+      },
+      bossShot() {
+        hub.sfx.tone({ freq: 260, endFreq: 120, duration: 0.12, type: 'sawtooth', volume: 0.1 });
+      },
+      stairs() {
+        hub.sfx.powerup();
+      }
+    };
+
+    /* =========================================================================
+       INPUT HANDLING (KEYBOARD, MOUSE, MULTI-TOUCH VIRTUAL CONTROLS)
+       ========================================================================= */
+    const keys = new Set();
+    const joyState = { active: false, pointerId: null, x: 0, y: 0, originX: 0, originY: 0 };
+    let touchVisible = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
+
+    function applyTouchVisibility() {
+      touchLayer.classList.toggle('visible', touchVisible);
+      touchToggleBtn.classList.toggle('active', touchVisible);
+    }
+    applyTouchVisibility();
+
+    touchToggleBtn.addEventListener('click', () => {
+      touchVisible = !touchVisible;
+      applyTouchVisibility();
+      hub.sfx.click();
+    });
+
+    muteBtn.addEventListener('click', () => {
+      const muted = hub.toggleMute();
+      updateMuteUI(muted);
+      if (!muted) hub.sfx.click();
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      if (state.phase === 'playing') setPaused(true);
+      else if (state.phase === 'paused') setPaused(false);
+    });
+
+    function setPaused(paused, playClick = true) {
+      if (playClick) hub.sfx.click();
+      if (paused && state.phase === 'playing') {
+        state.phase = 'paused';
+        pauseOverlay.classList.remove('hidden');
+      } else if (!paused && state.phase === 'paused') {
+        state.phase = 'playing';
+        pauseOverlay.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const code = e.code;
+      keys.add(code);
+
+      if (state.phase === 'start' && (code === 'Enter' || code === 'Space')) {
+        e.preventDefault();
+        startNewRun();
+        return;
+      }
+      if (state.phase === 'gameover' && (code === 'Enter' || code === 'Space')) {
+        e.preventDefault();
+        startNewRun();
+        return;
+      }
+      if (code === 'Escape' || code === 'KeyP') {
+        if (state.phase === 'playing') setPaused(true);
+        else if (state.phase === 'paused') setPaused(false);
+        return;
+      }
+      if (code === 'KeyM') {
+        const muted = hub.toggleMute();
+        updateMuteUI(muted);
+        return;
+      }
+
+      if (state.phase !== 'playing') return;
+
+      if (code === 'Space' || code === 'KeyJ') {
+        e.preventDefault();
+        triggerSlash(null);
+      } else if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyK') {
+        e.preventDefault();
+        triggerDash();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys.delete(e.code);
+    });
+
+    window.addEventListener('blur', () => {
+      keys.clear();
+    });
+
+    // Mouse / Direct Canvas Pointer Controls
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' && !touchVisible) {
+        touchVisible = true;
+        applyTouchVisibility();
+      }
+      if (state.phase !== 'playing') return;
+      if (e.button === 2) {
+        triggerDash();
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+      const ly = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+      const aimAngle = Math.atan2(ly - hero.y, lx - hero.x);
+      triggerSlash(aimAngle);
+    });
+
+    // Virtual Joystick Pointer Tracking
+    joystickZone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      joystickZone.setPointerCapture(e.pointerId);
+      const rect = joystickZone.getBoundingClientRect();
+      joyState.active = true;
+      joyState.pointerId = e.pointerId;
+      joyState.originX = rect.left + rect.width / 2;
+      joyState.originY = rect.top + rect.height / 2;
+      updateJoystickFromEvent(e);
+    });
+
+    joystickZone.addEventListener('pointermove', (e) => {
+      if (!joyState.active || e.pointerId !== joyState.pointerId) return;
+      e.preventDefault();
+      updateJoystickFromEvent(e);
+    });
+
+    function releaseJoystick(e) {
+      if (!joyState.active || (e && e.pointerId !== joyState.pointerId)) return;
+      joyState.active = false;
+      joyState.pointerId = null;
+      joyState.x = 0;
+      joyState.y = 0;
+      joyKnob.style.transform = 'translate(0px, 0px)';
+    }
+
+    joystickZone.addEventListener('pointerup', releaseJoystick);
+    joystickZone.addEventListener('pointercancel', releaseJoystick);
+
+    function updateJoystickFromEvent(e) {
+      const maxR = 38;
+      const dx = e.clientX - joyState.originX;
+      const dy = e.clientY - joyState.originY;
+      const dist = Math.hypot(dx, dy);
+      const clamped = Math.min(dist, maxR);
+      const ang = Math.atan2(dy, dx);
+      const kx = Math.cos(ang) * clamped;
+      const ky = Math.sin(ang) * clamped;
+      joyKnob.style.transform = `translate(${kx.toFixed(1)}px, ${ky.toFixed(1)}px)`;
+      if (dist < 7) {
+        joyState.x = 0;
+        joyState.y = 0;
+      } else {
+        joyState.x = kx / maxR;
+        joyState.y = ky / maxR;
+      }
+    }
+
+    touchSlashBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      touchSlashBtn.classList.add('pressed');
+      if (state.phase === 'playing') triggerSlash(null);
+    });
+    touchSlashBtn.addEventListener('pointerup', () => touchSlashBtn.classList.remove('pressed'));
+    touchSlashBtn.addEventListener('pointercancel', () => touchSlashBtn.classList.remove('pressed'));
+
+    touchDashBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      touchDashBtn.classList.add('pressed');
+      if (state.phase === 'playing') triggerDash();
+    });
+    touchDashBtn.addEventListener('pointerup', () => touchDashBtn.classList.remove('pressed'));
+    touchDashBtn.addEventListener('pointercancel', () => touchDashBtn.classList.remove('pressed'));
+
+    startGameBtn.addEventListener('click', () => startNewRun());
+    resumeBtn.addEventListener('click', () => setPaused(false));
+    restartFromPauseBtn.addEventListener('click', () => startNewRun());
+    playAgainBtn.addEventListener('click', () => startNewRun());
+
+    /* =========================================================================
+       PROCEDURAL MULTI-ROOM FLOOR GENERATOR
+       ========================================================================= */
+    function coordKey(gx, gy) {
+      return `${gx},${gy}`;
+    }
+
+    function generateFloor(floorNum) {
+      state.rooms.clear();
+      state.projectiles = [];
+      state.particles = [];
+      state.floatTexts = [];
+      state.afterimages = [];
+      state.hasKey = false;
+
+      const targetCount = floorNum === 1 ? 6 : 7;
+      const startKey = coordKey(2, 2);
+      const nodes = new Map();
+      nodes.set(startKey, { gx: 2, gy: 2, doors: new Set(), dist: 0 });
+
+      let attempts = 0;
+      while (nodes.size < targetCount && attempts < 200) {
+        attempts++;
+        const existing = Array.from(nodes.values());
+        // Prefer frontier expansion from rooms with fewer neighbors for branching corridors
+        existing.sort((a, b) => a.doors.size - b.doors.size + (Math.random() - 0.5));
+        const base = existing[0];
+        const shuffledDirs = [...DIRS].sort(() => Math.random() - 0.5);
+
+        for (const d of shuffledDirs) {
+          const nx = base.gx + d.dx;
+          const ny = base.gy + d.dy;
+          if (nx < 0 || nx > 4 || ny < 0 || ny > 4) continue;
+          const nKey = coordKey(nx, ny);
+          if (nodes.has(nKey)) continue;
+
+          // Avoid tight 2x2 loops most of the time so the dungeon feels like distinct chambers
+          let adjCount = 0;
+          for (const checkDir of DIRS) {
+            if (nodes.has(coordKey(nx + checkDir.dx, ny + checkDir.dy))) adjCount++;
+          }
+          if (adjCount > 1 && Math.random() < 0.72) continue;
+
+          const newNode = { gx: nx, gy: ny, doors: new Set([d.opp]), dist: 0 };
+          base.doors.add(d.key);
+          nodes.set(nKey, newNode);
+          break;
+        }
+      }
+
+      // Compute BFS distances from (2,2)
+      const queue = [nodes.get(startKey)];
+      const visited = new Set([startKey]);
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        for (const d of DIRS) {
+          if (!cur.doors.has(d.key)) continue;
+          const nk = coordKey(cur.gx + d.dx, cur.gy + d.dy);
+          if (!visited.has(nk) && nodes.has(nk)) {
+            visited.add(nk);
+            const nextNode = nodes.get(nk);
+            nextNode.dist = cur.dist + 1;
+            queue.push(nextNode);
+          }
+        }
+      }
+
+      const others = Array.from(nodes.values()).filter((n) => !(n.gx === 2 && n.gy === 2));
+      others.sort((a, b) => b.dist - a.dist || a.doors.size - b.doors.size);
+
+      const isBossFloor = floorNum % 3 === 0;
+      const exitNode = others[0];
+      exitNode.type = isBossFloor ? 'boss' : 'exit';
+
+      const remaining = others.slice(1);
+      // Prefer dead-ends / distinct rooms for Key and Treasure
+      remaining.sort((a, b) => a.doors.size - b.doors.size || b.dist - a.dist);
+      const keyNode = remaining[0];
+      keyNode.type = 'key';
+
+      const treasureNode = remaining[1];
+      treasureNode.type = 'treasure';
+
+      for (let i = 2; i < remaining.length; i++) {
+        remaining[i].type = 'combat';
+      }
+      nodes.get(startKey).type = 'start';
+
+      // Build concrete Room objects
+      for (const [k, node] of nodes.entries()) {
+        state.rooms.set(k, buildRoomInstance(node, floorNum));
+      }
+
+      const startRoom = state.rooms.get(startKey);
+      startRoom.explored = true;
+      startRoom.cleared = true;
+      state.currentRoom = startRoom;
+
+      hero.x = LOGICAL_W / 2;
+      hero.y = LOGICAL_H / 2;
+      hero.roomGraceTimer = 0.6;
+
+      const floorTitle = FLOOR_NAMES[(floorNum - 1) % FLOOR_NAMES.length];
+      showToast(`FLOOR ${floorNum} — ${floorTitle.toUpperCase()}`, isBossFloor ? 'Beware: The Rune Guardian awaits!' : 'Locate the Golden Key to unseal the stairs', '#34d399', 2.8);
+      updateHUD();
+    }
+
+    function buildRoomInstance(node, floorNum) {
+      const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(TILE_FLOOR));
+
+      // Outer stone walls
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) {
+            grid[r][c] = TILE_WALL;
+          }
+        }
+      }
+
+      // Carve 3-tile-wide centered doorways
+      if (node.doors.has('N')) {
+        grid[0][7] = TILE_DOOR; grid[0][8] = TILE_DOOR; grid[0][9] = TILE_DOOR;
+      }
+      if (node.doors.has('S')) {
+        grid[ROWS - 1][7] = TILE_DOOR; grid[ROWS - 1][8] = TILE_DOOR; grid[ROWS - 1][9] = TILE_DOOR;
+      }
+      if (node.doors.has('W')) {
+        grid[4][0] = TILE_DOOR; grid[5][0] = TILE_DOOR; grid[6][0] = TILE_DOOR;
+      }
+      if (node.doors.has('E')) {
+        grid[4][COLS - 1] = TILE_DOOR; grid[5][COLS - 1] = TILE_DOOR; grid[6][COLS - 1] = TILE_DOOR;
+      }
+
+      // Interior stone pillars by room type
+      const pillarCoords = choosePillarPattern(node.type);
+      for (const [pc, pr] of pillarCoords) {
+        grid[pr][pc] = TILE_PILLAR;
+      }
+
+      // Decorative floor tile variation seeds
+      const floorSeeds = [];
+      for (let r = 1; r < ROWS - 1; r++) {
+        for (let c = 1; c < COLS - 1; c++) {
+          if (((r * 13 + c * 7 + node.gx * 5 + node.gy * 11) % 5) === 0) {
+            floorSeeds.push({ c, r, variant: (r + c) % 3 });
+          }
+        }
+      }
+
+      // Wall torches & braziers
+      const torches = buildRoomTorches(node);
+
+      // Destructible ancient urns
+      const urns = buildRoomUrns(node, grid);
+
+      // Interactive fixtures (Chest, Stairs, Key, Monsters)
+      const enemies = [];
+      const pickups = [];
+      let chest = null;
+      let stairs = null;
+
+      const cx = LOGICAL_W / 2;
+      const cy = LOGICAL_H / 2;
+
+      if (node.type === 'treasure') {
+        chest = { x: cx, y: cy, r: 24, opened: false };
+      } else if (node.type === 'key') {
+        spawnEnemySquad(enemies, floorNum, 'key', grid);
+        pickups.push({
+          type: 'key',
+          x: cx,
+          y: cy,
+          r: 18,
+          bob: 0,
+          sealedUntilClear: true
+        });
+      } else if (node.type === 'exit') {
+        spawnEnemySquad(enemies, floorNum, 'exit', grid);
+        stairs = { x: cx, y: cy, r: 30, unlocked: false };
+      } else if (node.type === 'boss') {
+        enemies.push(createBoss(floorNum));
+        stairs = { x: cx, y: cy, r: 32, unlocked: false, hiddenUntilClear: true };
+      } else if (node.type === 'combat') {
+        spawnEnemySquad(enemies, floorNum, 'combat', grid);
+      }
+
+      return {
+        gx: node.gx,
+        gy: node.gy,
+        type: node.type,
+        doors: node.doors,
+        grid,
+        floorSeeds,
+        torches,
+        urns,
+        enemies,
+        pickups,
+        chest,
+        stairs,
+        explored: false,
+        cleared: enemies.length === 0
+      };
+    }
+
+    function choosePillarPattern(type) {
+      if (type === 'start') {
+        return [[4, 3], [12, 3], [4, 7], [12, 7]];
+      }
+      if (type === 'treasure') {
+        return [[5, 3], [11, 3], [5, 7], [11, 7]];
+      }
+      if (type === 'boss') {
+        return [[3, 2], [13, 2], [3, 8], [13, 8]];
+      }
+      const patterns = [
+        [[4, 3], [12, 3], [4, 7], [12, 7]],
+        [[5, 5], [11, 5], [8, 3], [8, 7]],
+        [[3, 3], [6, 7], [10, 3], [13, 7]],
+        [[4, 4], [4, 6], [12, 4], [12, 6]]
+      ];
+      return patterns[Math.floor(Math.random() * patterns.length)];
+    }
+
+    function buildRoomTorches(node) {
+      const list = [
+        { x: 5.5 * TILE, y: 0.55 * TILE, color: '#f59e0b' },
+        { x: 11.5 * TILE, y: 0.55 * TILE, color: '#f59e0b' },
+        { x: 5.5 * TILE, y: (ROWS - 0.55) * TILE, color: '#f59e0b' },
+        { x: 11.5 * TILE, y: (ROWS - 0.55) * TILE, color: '#f59e0b' }
+      ];
+      if (node.type === 'treasure' || node.type === 'boss') {
+        list.push(
+          { x: 2.5 * TILE, y: 2.5 * TILE, color: '#10b981', brazier: true },
+          { x: 14.5 * TILE, y: 2.5 * TILE, color: '#10b981', brazier: true },
+          { x: 2.5 * TILE, y: 8.5 * TILE, color: '#10b981', brazier: true },
+          { x: 14.5 * TILE, y: 8.5 * TILE, color: '#10b981', brazier: true }
+        );
+      }
+      return list;
+    }
+
+    function buildRoomUrns(node, grid) {
+      if (node.type === 'boss') return [];
+      const candidates = [
+        [2, 2], [14, 2], [2, 8], [14, 8],
+        [3, 2], [13, 8], [2, 3], [14, 7]
+      ];
+      const urns = [];
+      for (const [c, r] of candidates) {
+        if (grid[r][c] === TILE_FLOOR && Math.random() < 0.55) {
+          urns.push({
+            x: (c + 0.5) * TILE,
+            y: (r + 0.5) * TILE,
+            r: 17
+          });
+        }
+      }
+      return urns;
+    }
+
+    /* =========================================================================
+       MONSTERS & RUNE GUARDIAN BOSS FACTORY
+       ========================================================================= */
+    function spawnEnemySquad(enemies, floorNum, roomRole, grid) {
+      const baseCount = roomRole === 'combat' ? 3 : 4;
+      const count = Math.min(6, baseCount + Math.floor(floorNum / 2));
+
+      const spawnSpots = [
+        [3, 3], [13, 3], [3, 7], [13, 7],
+        [6, 3], [10, 3], [6, 7], [10, 7],
+        [4, 5], [12, 5]
+      ].filter(([c, r]) => grid[r][c] === TILE_FLOOR);
+
+      spawnSpots.sort(() => Math.random() - 0.5);
+
+      const pool = ['slime', 'stalker'];
+      if (floorNum >= 1 && roomRole !== 'combat') pool.push('mage');
+      if (floorNum >= 2) pool.push('mage', 'sentinel');
+
+      for (let i = 0; i < count && i < spawnSpots.length; i++) {
+        const [c, r] = spawnSpots[i];
+        const kind = pool[Math.floor(Math.random() * pool.length)];
+        enemies.push(createMonster(kind, (c + 0.5) * TILE, (r + 0.5) * TILE, floorNum));
+      }
+    }
+
+    function createMonster(kind, x, y, floorNum) {
+      const scaleHp = Math.floor((floorNum - 1) * 1.1);
+      if (kind === 'slime') {
+        const hp = 4 + scaleHp;
+        return {
+          kind,
+          x, y,
+          r: 17,
+          hp, maxHp: hp,
+          speed: 108 + floorNum * 5,
+          kbX: 0, kbY: 0,
+          hitFlash: 0,
+          aiTimer: Math.random() * 0.8,
+          phase: 0,
+          scoreValue: 45,
+          hitBySlashId: -1
+        };
+      }
+      if (kind === 'stalker') {
+        const hp = 5 + scaleHp;
+        return {
+          kind,
+          x, y,
+          r: 18,
+          hp, maxHp: hp,
+          speed: 142 + floorNum * 6,
+          kbX: 0, kbY: 0,
+          hitFlash: 0,
+          aiTimer: 0.7 + Math.random() * 0.6,
+          lungeTimer: 0,
+          chargeTimer: 0,
+          lungeDirX: 0,
+          lungeDirY: 0,
+          scoreValue: 65,
+          hitBySlashId: -1
+        };
+      }
+      if (kind === 'mage') {
+        const hp = 4 + scaleHp;
+        return {
+          kind,
+          x, y,
+          r: 17,
+          hp, maxHp: hp,
+          speed: 96,
+          kbX: 0, kbY: 0,
+          hitFlash: 0,
+          aiTimer: 1.1 + Math.random() * 0.8,
+          castWindup: 0,
+          scoreValue: 80,
+          hitBySlashId: -1
+        };
+      }
+      // 'sentinel' heavy obsidian brute
+      const hp = 8 + scaleHp * 2;
+      return {
+        kind: 'sentinel',
+        x, y,
+        r: 22,
+        hp, maxHp: hp,
+        speed: 82 + floorNum * 3,
+        kbX: 0, kbY: 0,
+        hitFlash: 0,
+        aiTimer: 1.4,
+        castWindup: 0,
+        scoreValue: 110,
+        hitBySlashId: -1
+      };
+    }
+
+    function createBoss(floorNum) {
+      const tier = Math.max(1, Math.floor(floorNum / 3));
+      const hp = 34 + (tier - 1) * 18;
+      return {
+        kind: 'boss',
+        isBoss: true,
+        name: tier === 1 ? 'RUNE GUARDIAN — WARDEN OF ECHOES' : `ARCH-GUARDIAN MK.${tier}`,
+        x: LOGICAL_W / 2,
+        y: LOGICAL_H * 0.36,
+        r: 36,
+        hp,
+        maxHp: hp,
+        speed: 95 + tier * 10,
+        kbX: 0,
+        kbY: 0,
+        hitFlash: 0,
+        state: 'orbit', // 'orbit' | 'windup_radial' | 'windup_dash' | 'dashing' | 'recover'
+        timer: 1.3,
+        patternIndex: 0,
+        orbitAngle: 0,
+        dashDirX: 0,
+        dashDirY: 0,
+        scoreValue: 500 * tier,
+        hitBySlashId: -1
+      };
+    }
+
+    /* =========================================================================
+       RUN MANAGEMENT & HUD UPDATES
+       ========================================================================= */
+    function startNewRun() {
+      hub.sfx.click();
+      state.score = 0;
+      state.floor = 1;
+      state.monstersSlain = 0;
+      state.relicsFound = 0;
+      state.relicCursor = Math.floor(Math.random() * RELIC_POOL.length);
+      state.phase = 'playing';
+
+      hero.maxHp = 5;
+      hero.hp = 5;
+      hero.atk = 2;
+      hero.speed = 255;
+      hero.speedTier = 1;
+      hero.bladeTier = 1;
+      hero.slashReach = 90;
+      hero.slashHalfArc = 1.18;
+      hero.slashTimer = 0;
+      hero.slashCooldown = 0;
+      hero.dashTimer = 0;
+      hero.dashCooldown = 0;
+      hero.dashCooldownMax = 0.84;
+      hero.invulnTimer = 0.5;
+      hero.facingX = 1;
+      hero.facingY = 0;
+      hero.facingAngle = 0;
+
+      startOverlay.classList.add('hidden');
+      pauseOverlay.classList.add('hidden');
+      gameOverOverlay.classList.add('hidden');
+
+      hub.reportScore(0, { floor: 1 });
+      generateFloor(1);
+    }
+
+    function addScore(points) {
+      state.score += points;
+      const res = hub.reportScore(state.score, { floor: state.floor });
+      scoreText.textContent = String(res.score);
+      bestText.textContent = `BEST ${res.highScore}`;
+    }
+
+    function showToast(title, sub = '', color = '#34d399', duration = 2.4) {
+      state.toastText = title;
+      state.toastSub = sub;
+      state.toastColor = color;
+      state.toastTimer = duration;
+    }
+
+    function spawnFloatText(x, y, text, color = '#ffffff', size = 16) {
+      state.floatTexts.push({
+        x,
+        y,
+        vy: -46,
+        text,
+        color,
+        size,
+        life: 0.75,
+        maxLife: 0.75
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 10, speedMax = 160, size = 3.5) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 28 + Math.random() * speedMax;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color,
+          size: size * (0.65 + Math.random() * 0.7),
+          life: 0.25 + Math.random() * 0.35,
+          maxLife: 0.6
+        });
+      }
+    }
+
+    function updateHUD() {
+      // Hearts SVG Strip
+      let heartsHtml = '';
+      const lowHp = hero.hp <= 1;
+      for (let i = 0; i < hero.maxHp; i++) {
+        const filled = i < hero.hp;
+        const cls = filled && lowHp ? 'heart-svg low-pulse' : 'heart-svg';
+        heartsHtml += `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20.5s-8.5-5.2-8.5-10.6C3.5 6.8 5.9 4.5 8.7 4.5c1.7 0 3.2.9 3.3 2.1.1-1.2 1.6-2.1 3.3-2.1 2.8 0 5.2 2.3 5.2 5.4 0 5.4-8.5 10.6-8.5 10.6z"
+            fill="${filled ? '#f43f5e' : 'rgba(30,41,59,0.75)'}"
+            stroke="${filled ? '#fda4af' : '#475569'}"
+            stroke-width="1.6"/>
+        </svg>`;
+      }
+      heartsStrip.innerHTML = heartsHtml;
+
+      floorText.textContent = `FL ${state.floor}`;
+      keyPill.classList.toggle('has-key', state.hasKey);
+      keyText.textContent = state.hasKey ? 'Golden Key' : 'No Key';
+      atkText.textContent = `ATK ${hero.atk}`;
+      spdText.textContent = `SPD ${hero.speedTier}`;
+      scoreText.textContent = String(state.score);
+      bestText.textContent = `BEST ${hub.highScore}`;
+    }
+
+    /* =========================================================================
+       HERO COMBAT ACTIONS (SWORD SLASH & SHADOW DASH)
+       ========================================================================= */
+    function triggerSlash(aimAngleOverride = null) {
+      if (hero.slashCooldown > 0) return;
+
+      const room = state.currentRoom;
+      let angle = aimAngleOverride;
+
+      if (angle === null) {
+        angle = hero.facingAngle;
+        // Subtle soft aim-assist toward very close enemies within 45 degrees
+        if (room && room.enemies.length > 0) {
+          let bestDist = hero.slashReach + 34;
+          for (const en of room.enemies) {
+            const dx = en.x - hero.x;
+            const dy = en.y - hero.y;
+            const d = Math.hypot(dx, dy);
+            const eAng = Math.atan2(dy, dx);
+            const diff = Math.abs(normalizeAngle(eAng - angle));
+            if (d < bestDist && diff < 0.78) {
+              bestDist = d;
+              angle = eAng;
+            }
+          }
+        }
+      }
+
+      hero.facingAngle = angle;
+      hero.facingX = Math.cos(angle);
+      hero.facingY = Math.sin(angle);
+      hero.slashAngle = angle;
+      hero.slashTimer = 0.17;
+      hero.slashCooldown = 0.24;
+      state.slashCounter += 1;
+      const slashId = state.slashCounter;
+
+      sfx.slash();
+
+      // Slight forward combat step
+      hero.vx += Math.cos(angle) * 75;
+      hero.vy += Math.sin(angle) * 75;
+
+      // Spark particles along blade arc
+      for (let i = -2; i <= 2; i++) {
+        const a = angle + i * 0.35;
+        const px = hero.x + Math.cos(a) * (hero.slashReach * 0.72);
+        const py = hero.y + Math.sin(a) * (hero.slashReach * 0.72);
+        spawnParticles(px, py, '#6ee7b7', 2, 70, 2.6);
+      }
+
+      evaluateSlashHits(slashId);
+    }
+
+    function evaluateSlashHits(slashId) {
+      const room = state.currentRoom;
+      if (!room) return;
+
+      // 1. Check enemies
+      for (let i = room.enemies.length - 1; i >= 0; i--) {
+        const en = room.enemies[i];
+        if (en.hitBySlashId === slashId) continue;
+
+        const dx = en.x - hero.x;
+        const dy = en.y - hero.y;
+        const dist = Math.hypot(dx, dy);
+        const reachLimit = hero.slashReach + en.r;
+        if (dist > reachLimit) continue;
+
+        const angToEnemy = Math.atan2(dy, dx);
+        const angDiff = Math.abs(normalizeAngle(angToEnemy - hero.slashAngle));
+
+        if (dist <= hero.r + en.r + 14 || angDiff <= hero.slashHalfArc) {
+          en.hitBySlashId = slashId;
+          const isCrit = Math.random() < 0.16;
+          const dmg = isCrit ? hero.atk + 1 : hero.atk;
+          en.hp -= dmg;
+          en.hitFlash = 0.13;
+
+          const kbStrength = en.isBoss ? 140 : 320;
+          const pushAng = dist > 1 ? Math.atan2(dy, dx) : hero.slashAngle;
+          en.kbX = Math.cos(pushAng) * kbStrength;
+          en.kbY = Math.sin(pushAng) * kbStrength;
+
+          state.shakeTimer = 0.09;
+          state.shakeMag = isCrit ? 4.5 : 3;
+
+          spawnParticles(en.x, en.y, isCrit ? '#fde047' : '#34d399', 9, 175, 3.5);
+          spawnFloatText(en.x, en.y - en.r - 6, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? '#fde047' : '#f8fafc', isCrit ? 18 : 15);
+
+          if (en.hp <= 0) {
+            handleEnemyDefeat(room, i);
+          } else {
+            sfx.enemyHit();
+          }
+        }
+      }
+
+      // 2. Deflect / Slice Enemy Projectiles!
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const p = state.projectiles[i];
+        const dx = p.x - hero.x;
+        const dy = p.y - hero.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= hero.slashReach + p.r + 8) {
+          const diff = Math.abs(normalizeAngle(Math.atan2(dy, dx) - hero.slashAngle));
+          if (dist < 32 || diff <= hero.slashHalfArc) {
+            spawnParticles(p.x, p.y, '#a7f3d0', 7, 130, 3);
+            state.projectiles.splice(i, 1);
+            addScore(10);
+          }
+        }
+      }
+
+      // 3. Smash Ancient Urns
+      for (let i = room.urns.length - 1; i >= 0; i--) {
+        const u = room.urns[i];
+        const dx = u.x - hero.x;
+        const dy = u.y - hero.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= hero.slashReach + u.r) {
+          const diff = Math.abs(normalizeAngle(Math.atan2(dy, dx) - hero.slashAngle));
+          if (dist < 36 || diff <= hero.slashHalfArc) {
+            sfx.urnBreak();
+            spawnParticles(u.x, u.y, '#d97706', 11, 150, 3.6);
+            room.urns.splice(i, 1);
+            addScore(5);
+            const roll = Math.random();
+            const needHeal = hero.hp < hero.maxHp;
+            if (roll < (needHeal ? 0.22 : 0.1)) {
+              room.pickups.push({ type: 'potion', x: u.x, y: u.y, r: 14, bob: Math.random() * 3 });
+            } else if (roll < 0.56) {
+              room.pickups.push({ type: 'gem', x: u.x, y: u.y, r: 12, bob: Math.random() * 3, value: 25 });
+            }
+          }
+        }
+      }
+
+      // 4. Open Treasure Chest via Slash
+      if (room.chest && !room.chest.opened) {
+        const dist = Math.hypot(room.chest.x - hero.x, room.chest.y - hero.y);
+        if (dist <= hero.slashReach + room.chest.r) {
+          openTreasureChest(room.chest);
+        }
+      }
+    }
+
+    function handleEnemyDefeat(room, index) {
+      const en = room.enemies[index];
+      room.enemies.splice(index, 1);
+      state.monstersSlain += 1;
+      sfx.enemyKill();
+      addScore(en.scoreValue);
+      spawnParticles(en.x, en.y, en.isBoss ? '#f43f5e' : '#10b981', en.isBoss ? 36 : 16, en.isBoss ? 250 : 185, en.isBoss ? 5 : 3.8);
+
+      if (en.isBoss) {
+        state.shakeTimer = 0.28;
+        state.shakeMag = 7;
+        showToast('RUNE GUARDIAN VANQUISHED!', 'The Sealed Ancient Stairs have awakened!', '#fbbf24', 3.2);
+        // Boss drops rich loot shower
+        for (let g = 0; g < 5; g++) {
+          const ang = (g / 5) * Math.PI * 2;
+          room.pickups.push({
+            type: 'emerald',
+            x: en.x + Math.cos(ang) * 42,
+            y: en.y + Math.sin(ang) * 42,
+            r: 13,
+            bob: g,
+            value: 50
+          });
+        }
+        room.pickups.push({ type: 'potion', x: en.x, y: en.y, r: 15, bob: 0 });
+      } else {
+        const roll = Math.random();
+        if (roll < (hero.hp < hero.maxHp ? 0.2 : 0.08)) {
+          room.pickups.push({ type: 'potion', x: en.x, y: en.y, r: 14, bob: 0 });
+        } else if (roll < 0.62) {
+          room.pickups.push({ type: 'gem', x: en.x, y: en.y, r: 12, bob: 0, value: 25 });
+        }
+      }
+
+      // Check room clear event
+      if (room.enemies.length === 0 && !room.cleared) {
+        room.cleared = true;
+        state.projectiles = [];
+        sfx.roomClear();
+        addScore(40);
+        if (room.stairs && room.stairs.hiddenUntilClear) {
+          room.stairs.hiddenUntilClear = false;
+        }
+        if (room.type === 'key') {
+          showToast('GUARDIANS DEFEATED!', 'Claim the Golden Key from the altar', '#fbbf24', 2.2);
+        }
+      }
+    }
+
+    function triggerDash() {
+      if (hero.dashCooldown > 0 || hero.dashTimer > 0) return;
+
+      const moveVec = readMovementVector();
+      let dx = moveVec.x;
+      let dy = moveVec.y;
+      if (Math.hypot(dx, dy) < 0.1) {
+        dx = hero.facingX;
+        dy = hero.facingY;
+      } else {
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+      }
+
+      hero.dashDirX = dx;
+      hero.dashDirY = dy;
+      hero.facingX = dx;
+      hero.facingY = dy;
+      hero.facingAngle = Math.atan2(dy, dx);
+      hero.dashTimer = 0.17;
+      hero.dashCooldown = hero.dashCooldownMax;
+      hero.invulnTimer = Math.max(hero.invulnTimer, 0.25);
+      hero.afterimageTick = 0;
+
+      sfx.dash();
+      spawnParticles(hero.x, hero.y, '#38bdf8', 10, 145, 3.2);
+    }
+
+    function openTreasureChest(chest) {
+      if (chest.opened) return;
+      chest.opened = true;
+      state.relicsFound += 1;
+      hub.sfx.powerup();
+      addScore(100);
+
+      const relic = RELIC_POOL[state.relicCursor % RELIC_POOL.length];
+      state.relicCursor += 1;
+      relic.apply(hero);
+
+      spawnParticles(chest.x, chest.y, '#fbbf24', 24, 210, 4.2);
+      spawnFloatText(chest.x, chest.y - 28, `${relic.name}!`, relic.color, 18);
+      showToast(`RELIC UNLOCKED: ${relic.name.toUpperCase()}`, relic.desc, relic.color, 3.0);
+      updateHUD();
+    }
+
+    /* =========================================================================
+       MOVEMENT, COLLISION & ROOM UPDATES
+       ========================================================================= */
+    function normalizeAngle(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    function readMovementVector() {
+      let ix = 0;
+      let iy = 0;
+      if (keys.has('KeyW') || keys.has('ArrowUp')) iy -= 1;
+      if (keys.has('KeyS') || keys.has('ArrowDown')) iy += 1;
+      if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
+      if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
+
+      if (joyState.active && (Math.abs(joyState.x) > 0.05 || Math.abs(joyState.y) > 0.05)) {
+        ix += joyState.x;
+        iy += joyState.y;
+      }
+
+      const len = Math.hypot(ix, iy);
+      if (len > 1) {
+        ix /= len;
+        iy /= len;
+      }
+      return { x: ix, y: iy };
+    }
+
+    function isRoomSealed(room) {
+      return room && room.enemies.length > 0;
+    }
+
+    function isTileSolid(room, col, row, blockDoors = true) {
+      if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return true;
+      const t = room.grid[row][col];
+      if (t === TILE_WALL || t === TILE_PILLAR) return true;
+      if (t === TILE_DOOR && blockDoors) return true;
+      return false;
+    }
+
+    function moveCircleWithCollision(room, entity, dx, dy, blockDoors) {
+      // Resolve X axis
+      entity.x += dx;
+      resolveAxisCollision(room, entity, true, blockDoors);
+
+      // Resolve Y axis
+      entity.y += dy;
+      resolveAxisCollision(room, entity, false, blockDoors);
+    }
+
+    function resolveAxisCollision(room, entity, isX, blockDoors) {
+      const r = entity.r;
+      const minC = Math.max(0, Math.floor((entity.x - r) / TILE));
+      const maxC = Math.min(COLS - 1, Math.floor((entity.x + r) / TILE));
+      const minR = Math.max(0, Math.floor((entity.y - r) / TILE));
+      const maxR = Math.min(ROWS - 1, Math.floor((entity.y + r) / TILE));
+
+      for (let row = minR; row <= maxR; row++) {
+        for (let col = minC; col <= maxC; col++) {
+          if (!isTileSolid(room, col, row, blockDoors)) continue;
+
+          const rx = col * TILE;
+          const ry = row * TILE;
+          const closestX = Math.max(rx, Math.min(entity.x, rx + TILE));
+          const closestY = Math.max(ry, Math.min(entity.y, ry + TILE));
+          const distX = entity.x - closestX;
+          const distY = entity.y - closestY;
+          const distSq = distX * distX + distY * distY;
+
+          if (distSq < r * r) {
+            const dist = Math.sqrt(distSq) || 0.001;
+            const overlap = r - dist;
+            if (isX) {
+              entity.x += (distX / dist) * overlap;
+            } else {
+              entity.y += (distY / dist) * overlap;
+            }
+          }
+        }
+      }
+    }
+
+    function damageHero(amount) {
+      if (hero.invulnTimer > 0 || hero.roomGraceTimer > 0 || state.phase !== 'playing') return;
+      hero.hp = Math.max(0, hero.hp - amount);
+      hero.invulnTimer = 0.95;
+      state.shakeTimer = 0.2;
+      state.shakeMag = 6;
+      sfx.heroHurt();
+      spawnParticles(hero.x, hero.y, '#f43f5e', 16, 190, 4);
+      spawnFloatText(hero.x, hero.y - 26, `-${amount} HP`, '#fda4af', 17);
+      updateHUD();
+
+      if (hero.hp <= 0) {
+        triggerGameOver();
+      }
+    }
+
+    function triggerGameOver() {
+      state.phase = 'gameover';
+      hub.sfx.gameover();
+      const res = hub.reportGameOver(state.score, {
+        floor: state.floor,
+        monstersSlain: state.monstersSlain,
+        relicsFound: state.relicsFound
+      });
+
+      finalScoreVal.textContent = String(res.score);
+      finalBestVal.textContent = String(res.highScore);
+      finalFloorVal.textContent = `Floor ${state.floor}`;
+      finalKillsVal.textContent = `${state.monstersSlain} / ${state.relicsFound}`;
+      newRecordTag.classList.toggle('hidden', !res.isNewRecord);
+      bestText.textContent = `BEST ${res.highScore}`;
+
+      gameOverOverlay.classList.remove('hidden');
+    }
+
+    function descendToNextFloor() {
+      sfx.stairs();
+      const floorBonus = 200 * state.floor;
+      addScore(floorBonus);
+      state.floor += 1;
+      // Restoring +1 heart between floors rewards survival
+      if (hero.hp < hero.maxHp) {
+        hero.hp = Math.min(hero.maxHp, hero.hp + 1);
+      }
+      state.phase = 'transition';
+      state.transitionTimer = 1.15;
+      const nextTitle = FLOOR_NAMES[(state.floor - 1) % FLOOR_NAMES.length];
+      state.transitionTitle = `DESCENDING TO FLOOR ${state.floor} — ${nextTitle.toUpperCase()}`;
+      updateHUD();
+    }
+
+    /* =========================================================================
+       MAIN SIMULATION UPDATE
+       ========================================================================= */
+    function update(dt) {
+      state.time += dt;
+
+      if (state.phase === 'transition') {
+        state.transitionTimer -= dt;
+        if (state.transitionTimer <= 0) {
+          state.phase = 'playing';
+          generateFloor(state.floor);
+        }
+        return;
+      }
+
+      if (state.phase !== 'playing') return;
+
+      const room = state.currentRoom;
+      if (!room) return;
+
+      if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+      if (state.roomFade > 0) state.roomFade = Math.max(0, state.roomFade - dt * 3.5);
+      if (state.toastTimer > 0) state.toastTimer = Math.max(0, state.toastTimer - dt);
+
+      if (hero.slashTimer > 0) {
+        hero.slashTimer = Math.max(0, hero.slashTimer - dt);
+        evaluateSlashHits(state.slashCounter);
+      }
+      if (hero.slashCooldown > 0) hero.slashCooldown = Math.max(0, hero.slashCooldown - dt);
+      if (hero.dashCooldown > 0) hero.dashCooldown = Math.max(0, hero.dashCooldown - dt);
+      if (hero.invulnTimer > 0) hero.invulnTimer = Math.max(0, hero.invulnTimer - dt);
+      if (hero.roomGraceTimer > 0) hero.roomGraceTimer = Math.max(0, hero.roomGraceTimer - dt);
+
+      // Hero Movement / Dash
+      const sealed = isRoomSealed(room);
+      if (hero.dashTimer > 0) {
+        hero.dashTimer = Math.max(0, hero.dashTimer - dt);
+        const dashSpeed = 740;
+        moveCircleWithCollision(room, hero, hero.dashDirX * dashSpeed * dt, hero.dashDirY * dashSpeed * dt, sealed);
+
+        hero.afterimageTick -= dt;
+        if (hero.afterimageTick <= 0) {
+          hero.afterimageTick = 0.026;
+          state.afterimages.push({
+            x: hero.x,
+            y: hero.y,
+            facingAngle: hero.facingAngle,
+            life: 0.22,
+            maxLife: 0.22
+          });
+        }
+      } else {
+        const mv = readMovementVector();
+        if (Math.hypot(mv.x, mv.y) > 0.06) {
+          hero.facingAngle = Math.atan2(mv.y, mv.x);
+          hero.facingX = Math.cos(hero.facingAngle);
+          hero.facingY = Math.sin(hero.facingAngle);
+          hero.walkCycle += dt * 11;
+        }
+        const moveX = (mv.x * hero.speed + hero.vx) * dt;
+        const moveY = (mv.y * hero.speed + hero.vy) * dt;
+        hero.vx *= Math.pow(0.001, dt);
+        hero.vy *= Math.pow(0.001, dt);
+        moveCircleWithCollision(room, hero, moveX, moveY, sealed);
+      }
+
+      // Check Doorway Room Transitions when unsealed
+      if (!sealed) {
+        checkDoorwayTransition(room);
+      }
+
+      // Interact with Treasure Chest on touch
+      if (room.chest && !room.chest.opened) {
+        if (Math.hypot(hero.x - room.chest.x, hero.y - room.chest.y) <= hero.r + room.chest.r + 4) {
+          openTreasureChest(room.chest);
+        }
+      }
+
+      // Interact with Sealed Stairs
+      if (room.stairs && !room.stairs.hiddenUntilClear && room.enemies.length === 0) {
+        const distStairs = Math.hypot(hero.x - room.stairs.x, hero.y - room.stairs.y);
+        if (distStairs <= hero.r + room.stairs.r - 4) {
+          if (state.hasKey) {
+            room.stairs.unlocked = true;
+            descendToNextFloor();
+            return;
+          } else if (state.toastTimer <= 0.2) {
+            showToast('SEALED ANCIENT STAIRS', 'Find the Golden Key on this floor to unlock!', '#f59e0b', 1.6);
+          }
+        }
+      }
+
+      // Update Pickups (Key, Gems, Potions)
+      for (let i = room.pickups.length - 1; i >= 0; i--) {
+        const p = room.pickups[i];
+        p.bob += dt * 4;
+        if (p.sealedUntilClear && room.enemies.length > 0) continue;
+
+        const dx = hero.x - p.x;
+        const dy = hero.y - p.y;
+        const dist = Math.hypot(dx, dy);
+
+        // Magnetic pull
+        if (dist < 105 && dist > 1) {
+          const pull = 240 * dt;
+          p.x += (dx / dist) * pull;
+          p.y += (dy / dist) * pull;
+        }
+
+        if (dist <= hero.r + p.r + 4) {
+          room.pickups.splice(i, 1);
+          if (p.type === 'key') {
+            state.hasKey = true;
+            sfx.keyFanfare();
+            addScore(150);
+            spawnParticles(p.x, p.y, '#fbbf24', 24, 200, 4);
+            spawnFloatText(p.x, p.y - 20, 'GOLDEN KEY!', '#fef08a', 18);
+            const isBossFloor = state.floor % 3 === 0;
+            showToast(
+              'GOLDEN KEY ACQUIRED!',
+              isBossFloor ? 'Locate the Boss Sanctum & unseal the Ancient Stairs' : 'Head to the Sealed Stairs to descend!',
+              '#fbbf24',
+              2.8
+            );
+            updateHUD();
+          } else if (p.type === 'potion') {
+            sfx.potion();
+            if (hero.hp < hero.maxHp) {
+              hero.hp = Math.min(hero.maxHp, hero.hp + 1);
+              spawnFloatText(p.x, p.y - 16, '+1 HEART', '#fb7185', 16);
+            } else {
+              addScore(60);
+              spawnFloatText(p.x, p.y - 16, '+60 FULL BONUS', '#fda4af', 15);
+            }
+            spawnParticles(p.x, p.y, '#f43f5e', 12, 130, 3.2);
+            updateHUD();
+          } else {
+            sfx.gem();
+            const val = p.value || 25;
+            addScore(val);
+            spawnParticles(p.x, p.y, p.type === 'emerald' ? '#34d399' : '#fbbf24', 9, 120, 3);
+            spawnFloatText(p.x, p.y - 14, `+${val}`, p.type === 'emerald' ? '#6ee7b7' : '#fde047', 14);
+          }
+        }
+      }
+
+      // Update Enemies & Boss
+      updateEnemies(room, dt);
+
+      // Update Enemy Projectiles
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const proj = state.projectiles[i];
+        proj.x += proj.vx * dt;
+        proj.y += proj.vy * dt;
+        proj.life -= dt;
+
+        const col = Math.floor(proj.x / TILE);
+        const row = Math.floor(proj.y / TILE);
+        if (proj.life <= 0 || isTileSolid(room, col, row, true)) {
+          spawnParticles(proj.x, proj.y, proj.color, 5, 90, 2.5);
+          state.projectiles.splice(i, 1);
+          continue;
+        }
+
+        if (Math.hypot(proj.x - hero.x, proj.y - hero.y) <= proj.r + hero.r - 3) {
+          state.projectiles.splice(i, 1);
+          damageHero(1);
+        }
+      }
+
+      // Update Afterimages, Particles & Floating Numbers
+      for (let i = state.afterimages.length - 1; i >= 0; i--) {
+        state.afterimages[i].life -= dt;
+        if (state.afterimages[i].life <= 0) state.afterimages.splice(i, 1);
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= Math.pow(0.06, dt);
+        pt.vy *= Math.pow(0.06, dt);
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatTexts[i];
+        ft.y += ft.vy * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) state.floatTexts.splice(i, 1);
+      }
+    }
+
+    function checkDoorwayTransition(room) {
+      let dir = null;
+      if (hero.y < 30 && room.doors.has('N')) dir = DIRS[0];
+      else if (hero.y > LOGICAL_H - 30 && room.doors.has('S')) dir = DIRS[1];
+      else if (hero.x < 30 && room.doors.has('W')) dir = DIRS[2];
+      else if (hero.x > LOGICAL_W - 30 && room.doors.has('E')) dir = DIRS[3];
+
+      if (!dir) return;
+
+      const nextRoom = state.rooms.get(coordKey(room.gx + dir.dx, room.gy + dir.dy));
+      if (!nextRoom) return;
+
+      state.currentRoom = nextRoom;
+      nextRoom.explored = true;
+      state.projectiles = [];
+      state.afterimages = [];
+      state.roomFade = 0.55;
+      hero.roomGraceTimer = 0.55;
+
+      if (dir.key === 'N') {
+        hero.x = LOGICAL_W / 2;
+        hero.y = LOGICAL_H - 92;
+      } else if (dir.key === 'S') {
+        hero.x = LOGICAL_W / 2;
+        hero.y = 92;
+      } else if (dir.key === 'W') {
+        hero.x = LOGICAL_W - 92;
+        hero.y = LOGICAL_H / 2;
+      } else if (dir.key === 'E') {
+        hero.x = 92;
+        hero.y = LOGICAL_H / 2;
+      }
+
+      if (nextRoom.type === 'boss' && nextRoom.enemies.length > 0) {
+        showToast('BOSS SANCTUM SEALED!', 'Defeat the Rune Guardian!', '#f43f5e', 2.6);
+      }
+    }
+
+    function updateEnemies(room, dt) {
+      const pauseReaction = hero.roomGraceTimer > 0.15;
+
+      for (const en of room.enemies) {
+        if (en.hitFlash > 0) en.hitFlash = Math.max(0, en.hitFlash - dt);
+
+        // Apply knockback decay
+        let stepX = en.kbX * dt;
+        let stepY = en.kbY * dt;
+        en.kbX *= Math.pow(0.0005, dt);
+        en.kbY *= Math.pow(0.0005, dt);
+
+        const toHeroX = hero.x - en.x;
+        const toHeroY = hero.y - en.y;
+        const distToHero = Math.hypot(toHeroX, toHeroY) || 1;
+        const dirX = toHeroX / distToHero;
+        const dirY = toHeroY / distToHero;
+
+        if (!pauseReaction) {
+          if (en.isBoss) {
+            updateBossAI(en, dt, dirX, dirY, distToHero, stepX, stepY, room);
+            continue;
+          }
+
+          if (en.kind === 'slime') {
+            en.phase += dt * 5.2;
+            const hopFactor = 0.45 + Math.max(0, Math.sin(en.phase)) * 0.95;
+            stepX += dirX * en.speed * hopFactor * dt;
+            stepY += dirY * en.speed * hopFactor * dt;
+          } else if (en.kind === 'stalker') {
+            if (en.lungeTimer > 0) {
+              en.lungeTimer -= dt;
+              stepX += en.lungeDirX * (en.speed * 2.25) * dt;
+              stepY += en.lungeDirY * (en.speed * 2.25) * dt;
+            } else if (en.chargeTimer > 0) {
+              en.chargeTimer -= dt;
+              if (en.chargeTimer <= 0) {
+                en.lungeTimer = 0.28;
+                en.lungeDirX = dirX;
+                en.lungeDirY = dirY;
+              }
+            } else {
+              stepX += dirX * en.speed * dt;
+              stepY += dirY * en.speed * dt;
+              en.aiTimer -= dt;
+              if (en.aiTimer <= 0 && distToHero < 260) {
+                en.chargeTimer = 0.36;
+                en.aiTimer = 1.6 + Math.random() * 0.6;
+              }
+            }
+          } else if (en.kind === 'mage') {
+            if (en.castWindup > 0) {
+              en.castWindup -= dt;
+              if (en.castWindup <= 0) {
+                sfx.bossShot();
+                state.projectiles.push({
+                  x: en.x + dirX * 18,
+                  y: en.y + dirY * 18,
+                  vx: dirX * 265,
+                  vy: dirY * 265,
+                  r: 8,
+                  color: '#c084fc',
+                  life: 3.2
+                });
+              }
+            } else {
+              // Keep medium range
+              if (distToHero < 190) {
+                stepX -= dirX * en.speed * 0.85 * dt;
+                stepY -= dirY * en.speed * 0.85 * dt;
+              } else if (distToHero > 310) {
+                stepX += dirX * en.speed * dt;
+                stepY += dirY * en.speed * dt;
+              } else {
+                // Strafe slightly
+                stepX += -dirY * en.speed * 0.6 * dt;
+                stepY += dirX * en.speed * 0.6 * dt;
+              }
+              en.aiTimer -= dt;
+              if (en.aiTimer <= 0) {
+                en.castWindup = 0.55;
+                en.aiTimer = 1.75 + Math.random() * 0.7;
+              }
+            }
+          } else if (en.kind === 'sentinel') {
+            if (en.castWindup > 0) {
+              en.castWindup -= dt;
+              if (en.castWindup <= 0) {
+                sfx.bossShot();
+                for (let k = 0; k < 4; k++) {
+                  const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+                  state.projectiles.push({
+                    x: en.x,
+                    y: en.y,
+                    vx: Math.cos(a) * 215,
+                    vy: Math.sin(a) * 215,
+                    r: 8,
+                    color: '#fb923c',
+                    life: 2.5
+                  });
+                }
+              }
+            } else {
+              stepX += dirX * en.speed * dt;
+              stepY += dirY * en.speed * dt;
+              en.aiTimer -= dt;
+              if (en.aiTimer <= 0 && distToHero < 320) {
+                en.castWindup = 0.55;
+                en.aiTimer = 2.4;
+              }
+            }
+          }
+        }
+
+        moveCircleWithCollision(room, en, stepX, stepY, true);
+
+        // Soft enemy-vs-enemy separation
+        for (const other of room.enemies) {
+          if (other === en) continue;
+          const sx = en.x - other.x;
+          const sy = en.y - other.y;
+          const sd = Math.hypot(sx, sy);
+          const minD = en.r + other.r;
+          if (sd > 0 && sd < minD) {
+            const push = (minD - sd) * 0.5;
+            moveCircleWithCollision(room, en, (sx / sd) * push, (sy / sd) * push, true);
+          }
+        }
+
+        // Contact damage against hero
+        if (Math.hypot(en.x - hero.x, en.y - hero.y) <= en.r + hero.r - 4) {
+          damageHero(1);
+        }
+      }
+    }
+
+    function updateBossAI(boss, dt, dirX, dirY, distToHero, stepX, stepY, room) {
+      const enraged = boss.hp <= boss.maxHp * 0.5;
+      boss.orbitAngle += dt * (enraged ? 2.6 : 1.7);
+      boss.timer -= dt;
+
+      if (boss.state === 'orbit') {
+        const strafeX = -dirY * 0.65 + dirX * (distToHero > 250 ? 0.65 : -0.2);
+        const strafeY = dirX * 0.65 + dirY * (distToHero > 250 ? 0.65 : -0.2);
+        stepX += strafeX * boss.speed * dt;
+        stepY += strafeY * boss.speed * dt;
+
+        if (boss.timer <= 0) {
+          boss.patternIndex = (boss.patternIndex + 1) % 3;
+          if (boss.patternIndex === 0 || boss.patternIndex === 2) {
+            boss.state = 'windup_radial';
+            boss.timer = enraged ? 0.55 : 0.72;
+          } else {
+            boss.state = 'windup_dash';
+            boss.timer = 0.62;
+            boss.dashDirX = dirX;
+            boss.dashDirY = dirY;
+          }
+        }
+      } else if (boss.state === 'windup_radial') {
+        if (boss.timer <= 0) {
+          sfx.bossShot();
+          const count = enraged ? 12 : 9;
+          const offset = boss.orbitAngle;
+          for (let i = 0; i < count; i++) {
+            const a = offset + (i / count) * Math.PI * 2;
+            state.projectiles.push({
+              x: boss.x + Math.cos(a) * 26,
+              y: boss.y + Math.sin(a) * 26,
+              vx: Math.cos(a) * (enraged ? 245 : 215),
+              vy: Math.sin(a) * (enraged ? 245 : 215),
+              r: 9,
+              color: '#f43f5e',
+              life: 3.8
+            });
+          }
+          // Also fire an aimed 3-orb fan on patternIndex 2
+          if (boss.patternIndex === 2) {
+            const baseA = Math.atan2(dirY, dirX);
+            for (let s = -1; s <= 1; s++) {
+              const a = baseA + s * 0.24;
+              state.projectiles.push({
+                x: boss.x,
+                y: boss.y,
+                vx: Math.cos(a) * 285,
+                vy: Math.sin(a) * 285,
+                r: 9,
+                color: '#34d399',
+                life: 3.5
+              });
+            }
+          }
+          boss.state = 'orbit';
+          boss.timer = enraged ? 1.25 : 1.65;
+        }
+      } else if (boss.state === 'windup_dash') {
+        if (boss.timer <= 0) {
+          boss.state = 'dashing';
+          boss.timer = 0.42;
+          sfx.dash();
+        }
+      } else if (boss.state === 'dashing') {
+        stepX += boss.dashDirX * 460 * dt;
+        stepY += boss.dashDirY * 460 * dt;
+        if (boss.timer <= 0) {
+          // Radial slam ring on landing
+          sfx.bossShot();
+          state.shakeTimer = 0.14;
+          state.shakeMag = 5;
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            state.projectiles.push({
+              x: boss.x,
+              y: boss.y,
+              vx: Math.cos(a) * 205,
+              vy: Math.sin(a) * 205,
+              r: 8,
+              color: '#fb7185',
+              life: 2.8
+            });
+          }
+          boss.state = 'recover';
+          boss.timer = 0.9;
+        }
+      } else if (boss.state === 'recover') {
+        if (boss.timer <= 0) {
+          boss.state = 'orbit';
+          boss.timer = enraged ? 1.1 : 1.45;
+        }
+      }
+
+      moveCircleWithCollision(room, boss, stepX, stepY, true);
+      if (Math.hypot(boss.x - hero.x, boss.y - hero.y) <= boss.r + hero.r - 4) {
+        damageHero(1);
+      }
+    }
+
+    /* =========================================================================
+       RENDERING PIPELINE (2D CANVAS VECTOR DUNGEON ART + DYNAMIC TORCHLIGHT)
+       ========================================================================= */
+    function render() {
+      ctx.save();
+      ctx.fillStyle = '#04080d';
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      if (state.phase === 'transition') {
+        drawTransitionScreen();
+        ctx.restore();
+        return;
+      }
+
+      const room = state.currentRoom;
+      if (!room) {
+        ctx.restore();
+        return;
+      }
+
+      // Screen Shake
+      if (state.shakeTimer > 0) {
+        const sx = (Math.random() - 0.5) * 2 * state.shakeMag;
+        const sy = (Math.random() - 0.5) * 2 * state.shakeMag;
+        ctx.translate(sx, sy);
+      }
+
+      drawRoomFloorAndWalls(room);
+      drawRoomFixtures(room);
+      drawUrns(room);
+      drawPickups(room);
+      drawAfterimages();
+      drawEnemies(room);
+      drawHero();
+      drawProjectiles();
+      drawParticles();
+
+      // Additive Torchlight & Dynamic Warm Torchlight Vignette around Hero
+      drawTorchlightAndVignette(room);
+
+      // Crisp High-Contrast World UI Overlay (Damage Numbers, Boss Bar, Objective Banner, Minimap)
+      drawFloatTexts();
+      drawBossHealthBar(room);
+      drawQuestObjectiveBanner(room);
+      drawToastBanner();
+      drawMinimap(room);
+
+      if (state.roomFade > 0) {
+        ctx.fillStyle = `rgba(4, 8, 13, ${Math.min(0.65, state.roomFade)})`;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      }
+
+      ctx.restore();
+    }
+
+    function drawRoomFloorAndWalls(room) {
+      const sealed = isRoomSealed(room);
+
+      // Stone Tile Floor
+      ctx.fillStyle = '#0b161e';
+      ctx.fillRect(TILE, TILE, LOGICAL_W - TILE * 2, LOGICAL_H - TILE * 2);
+
+      // Subtle Stone Grid Mortar
+      ctx.strokeStyle = 'rgba(24, 46, 58, 0.58)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let c = 1; c <= COLS - 1; c++) {
+        ctx.moveTo(c * TILE, TILE);
+        ctx.lineTo(c * TILE, LOGICAL_H - TILE);
+      }
+      for (let r = 1; r <= ROWS - 1; r++) {
+        ctx.moveTo(TILE, r * TILE);
+        ctx.lineTo(LOGICAL_W - TILE, r * TILE);
+      }
+      ctx.stroke();
+
+      // Decorative Carved Stone Variations
+      for (const s of room.floorSeeds) {
+        const tx = s.c * TILE;
+        const ty = s.r * TILE;
+        if (s.variant === 0) {
+          ctx.fillStyle = 'rgba(16, 35, 46, 0.55)';
+          ctx.fillRect(tx + 4, ty + 4, TILE - 8, TILE - 8);
+        } else if (s.variant === 1) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+          ctx.fillRect(tx + 8, ty + 8, TILE - 16, TILE - 16);
+        } else {
+          ctx.strokeStyle = 'rgba(6, 12, 18, 0.6)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(tx + 14, ty + 18);
+          ctx.lineTo(tx + 30, ty + 32);
+          ctx.lineTo(tx + 26, ty + 46);
+          ctx.stroke();
+        }
+      }
+
+      // Ancient Sanctuary / Boss Center Floor Rune Mosaic
+      if (room.type === 'start' || room.type === 'boss' || room.type === 'treasure') {
+        const cx = LOGICAL_W / 2;
+        const cy = LOGICAL_H / 2;
+        ctx.save();
+        ctx.strokeStyle = room.type === 'boss' ? 'rgba(244, 63, 94, 0.22)' : 'rgba(16, 185, 129, 0.2)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 110, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Outer Walls, Doorways & Interior Stone Pillars
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const t = room.grid[r][c];
+          const x = c * TILE;
+          const y = r * TILE;
+
+          if (t === TILE_WALL) {
+            ctx.fillStyle = '#10202b';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.fillStyle = '#182f3d';
+            ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 14);
+            ctx.strokeStyle = '#071016';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+          } else if (t === TILE_DOOR) {
+            // Threshold stone floor
+            ctx.fillStyle = '#122631';
+            ctx.fillRect(x, y, TILE, TILE);
+
+            if (sealed) {
+              // Glowing Arcane Combat Seal Bars
+              const pulse = 0.65 + Math.sin(state.time * 7) * 0.25;
+              ctx.fillStyle = `rgba(244, 63, 94, ${0.24 * pulse})`;
+              ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 8);
+              ctx.strokeStyle = `rgba(251, 113, 133, ${0.85 * pulse})`;
+              ctx.lineWidth = 3;
+              ctx.strokeRect(x + 8, y + 8, TILE - 16, TILE - 16);
+            } else {
+              // Open glowing emerald guide chevrons
+              ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+              ctx.fillRect(x + 6, y + 6, TILE - 12, TILE - 12);
+            }
+          } else if (t === TILE_PILLAR) {
+            // Drop shadow
+            ctx.fillStyle = 'rgba(2, 6, 12, 0.6)';
+            ctx.fillRect(x + 6, y + 10, TILE - 4, TILE - 2);
+            // Pillar column
+            ctx.fillStyle = '#142734';
+            ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 8);
+            ctx.fillStyle = '#1e394a';
+            ctx.fillRect(x + 8, y + 6, TILE - 16, TILE - 20);
+            // Glowing carved emerald rune on pillar cap
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 20, y + 16, TILE - 40, TILE - 40);
+          }
+        }
+      }
+
+      // Wall Torches & Emerald Braziers
+      for (let i = 0; i < room.torches.length; i++) {
+        const tc = room.torches[i];
+        const flicker = Math.sin(state.time * 13 + i * 2.1) * 2.2;
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(tc.x, tc.y, tc.brazier ? 11 : 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = tc.color;
+        ctx.beginPath();
+        ctx.arc(tc.x, tc.y - 1, (tc.brazier ? 8 : 5.5) + flicker * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = tc.brazier ? '#a7f3d0' : '#fef08a';
+        ctx.beginPath();
+        ctx.arc(tc.x, tc.y - 1.5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawRoomFixtures(room) {
+      // Treasure Relic Chest
+      if (room.chest) {
+        const ch = room.chest;
+        ctx.save();
+        ctx.translate(ch.x, ch.y);
+
+        // Pedestal
+        ctx.fillStyle = '#162c38';
+        ctx.beginPath();
+        ctx.roundRect(-34, -24, 68, 52, 8);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Chest Body
+        ctx.fillStyle = ch.opened ? '#291507' : '#78350f';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-22, -14, 44, 28, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        if (!ch.opened) {
+          // Closed lid band & gold clasp
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(-22, -3, 44, 4);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(-5, -6, 10, 11);
+        } else {
+          // Open chest interior glow
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+          ctx.fillRect(-17, -10, 34, 14);
+        }
+        ctx.restore();
+      }
+
+      // Sealed Ancient Stairs / Portal
+      if (room.stairs && !room.stairs.hiddenUntilClear) {
+        const st = room.stairs;
+        const canOpen = room.enemies.length === 0 && state.hasKey;
+        ctx.save();
+        ctx.translate(st.x, st.y);
+
+        // Outer stone frame
+        ctx.fillStyle = '#132733';
+        ctx.strokeStyle = canOpen ? '#34d399' : '#f59e0b';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (canOpen) {
+          // Glowing emerald spiral descent stairs
+          const pulse = 0.75 + Math.sin(state.time * 5) * 0.25;
+          ctx.fillStyle = `rgba(16, 185, 129, ${0.42 * pulse})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, 27, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Descending stone steps inside portal
+          for (let s = 0; s < 4; s++) {
+            ctx.fillStyle = `rgba(6, 30, 26, ${0.5 + s * 0.14})`;
+            ctx.fillRect(-18 + s * 3, -14 + s * 7, 36 - s * 6, 6);
+          }
+        } else {
+          // Sealed golden chains & padlock icon
+          ctx.fillStyle = '#09131a';
+          ctx.beginPath();
+          ctx.arc(0, 0, 27, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-20, -20); ctx.lineTo(20, 20);
+          ctx.moveTo(20, -20); ctx.lineTo(-20, 20);
+          ctx.stroke();
+
+          // Padlock vector
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.roundRect(-8, -3, 16, 13, 3);
+          ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, -3, 5, Math.PI, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawUrns(room) {
+      for (const u of room.urns) {
+        ctx.save();
+        ctx.translate(u.x, u.y);
+        ctx.fillStyle = 'rgba(2, 6, 12, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 14, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#9a3412';
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 2, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#431407';
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, -6, 8, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawPickups(room) {
+      for (const p of room.pickups) {
+        const bobY = Math.sin(p.bob) * 4;
+        ctx.save();
+        ctx.translate(p.x, p.y + bobY);
+
+        if (p.type === 'key') {
+          const lockedShield = p.sealedUntilClear && room.enemies.length > 0;
+          ctx.strokeStyle = '#fef08a';
+          ctx.fillStyle = '#f59e0b';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(-9, 0, 7, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-2, 0); ctx.lineTo(15, 0);
+          ctx.moveTo(9, 0); ctx.lineTo(9, 6);
+          ctx.moveTo(14, 0); ctx.lineTo(14, 7);
+          ctx.stroke();
+
+          if (lockedShield) {
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.arc(2, 0, 24, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else if (p.type === 'potion') {
+          // Crimson Heart Potion Flask
+          ctx.fillStyle = '#e11d48';
+          ctx.strokeStyle = '#fecdd3';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 3, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fde68a';
+          ctx.fillRect(-3.5, -10, 7, 4);
+        } else {
+          // Gold Gem / Emerald Crystal
+          const isEm = p.type === 'emerald';
+          ctx.fillStyle = isEm ? '#10b981' : '#f59e0b';
+          ctx.strokeStyle = isEm ? '#a7f3d0' : '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(8, 0);
+          ctx.lineTo(0, 10);
+          ctx.lineTo(-8, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawAfterimages() {
+      for (const a of state.afterimages) {
+        const alpha = (a.life / a.maxLife) * 0.42;
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.fillStyle = `rgba(52, 211, 153, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawHero() {
+      ctx.save();
+      ctx.translate(hero.x, hero.y);
+
+      // Shadow under hero
+      ctx.fillStyle = 'rgba(2, 6, 12, 0.65)';
+      ctx.beginPath();
+      ctx.ellipse(0, 15, 16, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dash Cooldown Micro Arc under feet
+      if (hero.dashCooldown > 0) {
+        const pct = 1 - hero.dashCooldown / hero.dashCooldownMax;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Invulnerability flicker
+      if (hero.invulnTimer > 0 && Math.floor(state.time * 24) % 2 === 0 && hero.dashTimer <= 0) {
+        ctx.globalAlpha = 0.48;
+      }
+
+      const bob = Math.sin(hero.walkCycle) * 1.8;
+
+      // Flowing Emerald Adventurer Cloak & Hood
+      ctx.fillStyle = '#065f46';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, bob, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner dark visor face oriented toward facing direction
+      const lookX = hero.facingX * 4.5;
+      const lookY = hero.facingY * 4.5;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(lookX, lookY + bob, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing Emerald Eyes
+      const perpX = -hero.facingY * 3.2;
+      const perpY = hero.facingX * 3.2;
+      ctx.fillStyle = '#a7f3d0';
+      ctx.beginPath();
+      ctx.arc(lookX * 1.35 + perpX, lookY * 1.35 + perpY + bob, 2.1, 0, Math.PI * 2);
+      ctx.arc(lookX * 1.35 - perpX, lookY * 1.35 - perpY + bob, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Carried Radiant Rune Sword when not actively mid-swing
+      if (hero.slashTimer <= 0) {
+        ctx.save();
+        ctx.rotate(hero.facingAngle + 0.55);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(10, -2, 6, 4);
+        ctx.fillStyle = '#a7f3d0';
+        ctx.beginPath();
+        ctx.moveTo(16, -3);
+        ctx.lineTo(31, 0);
+        ctx.lineTo(16, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.globalAlpha = 1;
+
+      // Active Energy Sword Arc Crescent Slash!
+      if (hero.slashTimer > 0) {
+        const progress = 1 - hero.slashTimer / 0.17;
+        const alpha = Math.min(1, (1 - progress) * 1.35);
+        const outerR = hero.slashReach;
+        const innerR = Math.max(24, outerR - 34);
+        const startA = hero.slashAngle - hero.slashHalfArc;
+        const endA = hero.slashAngle + hero.slashHalfArc;
+
+        ctx.save();
+        ctx.fillStyle = `rgba(52, 211, 153, ${0.42 * alpha})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, startA, endA);
+        ctx.arc(0, 0, innerR, endA, startA, true);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = `rgba(236, 253, 245, ${0.95 * alpha})`;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR - 3, startA + 0.08, endA - 0.08);
+        ctx.stroke();
+
+        // Swinging sword blade along the arc
+        const swingA = startA + (endA - startA) * progress;
+        ctx.rotate(swingA);
+        ctx.fillStyle = '#ecfdf5';
+        ctx.beginPath();
+        ctx.moveTo(16, -3.5);
+        ctx.lineTo(outerR, 0);
+        ctx.lineTo(16, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawEnemies(room) {
+      for (const en of room.enemies) {
+        ctx.save();
+        ctx.translate(en.x, en.y);
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(2, 6, 12, 0.6)';
+        ctx.beginPath();
+        ctx.ellipse(0, en.r * 0.82, en.r * 0.9, en.r * 0.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const flash = en.hitFlash > 0;
+
+        if (en.isBoss) {
+          drawBossEntity(en, flash);
+        } else if (en.kind === 'slime') {
+          const squash = 1 + Math.sin(en.phase || 0) * 0.14;
+          ctx.scale(squash, 2 - squash);
+          ctx.fillStyle = flash ? '#ffffff' : '#0d9488';
+          ctx.strokeStyle = flash ? '#ffffff' : '#5eead4';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, en.r, Math.PI, 0);
+          ctx.lineTo(en.r, en.r * 0.65);
+          ctx.lineTo(-en.r, en.r * 0.65);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(-5, -2, 2.5, 0, Math.PI * 2);
+          ctx.arc(5, -2, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (en.kind === 'stalker') {
+          if (en.chargeTimer > 0) {
+            // Telegraph lunge ring
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, en.r + 7, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = flash ? '#ffffff' : '#334155';
+          ctx.strokeStyle = flash ? '#ffffff' : '#cbd5e1';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, en.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(-7, -4, 4, 3);
+          ctx.fillRect(3, -4, 4, 3);
+        } else if (en.kind === 'mage') {
+          if (en.castWindup > 0) {
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, en.r + 9 * (1 - en.castWindup), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = flash ? '#ffffff' : '#4c1d95';
+          ctx.strokeStyle = flash ? '#ffffff' : '#c084fc';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -en.r - 3);
+          ctx.lineTo(en.r, en.r * 0.85);
+          ctx.lineTo(-en.r, en.r * 0.85);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(-4, 1, 2.2, 0, Math.PI * 2);
+          ctx.arc(4, 1, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Obsidian Sentinel
+          ctx.fillStyle = flash ? '#ffffff' : '#1e293b';
+          ctx.strokeStyle = flash ? '#ffffff' : '#fb923c';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.roundRect(-en.r, -en.r, en.r * 2, en.r * 2, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fb923c';
+          ctx.fillRect(-8, -5, 5, 4);
+          ctx.fillRect(3, -5, 5, 4);
+        }
+
+        // Mini HP bar above damaged non-boss monsters
+        if (!en.isBoss && en.hp < en.maxHp) {
+          const bw = 30;
+          ctx.setTransform(ctx.getTransform()); // keep translation intact
+          ctx.fillStyle = 'rgba(2, 6, 12, 0.8)';
+          ctx.fillRect(-bw / 2, -en.r - 12, bw, 5);
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(-bw / 2 + 1, -en.r - 11, (bw - 2) * (en.hp / en.maxHp), 3);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function drawBossEntity(boss, flash) {
+      // Telegraph laser line when winding up dash
+      if (boss.state === 'windup_dash') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([10, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(boss.dashDirX * 290, boss.dashDirY * 290);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Rotating arcane halo ring
+      ctx.save();
+      ctx.rotate(boss.orbitAngle);
+      ctx.strokeStyle = boss.state === 'windup_radial' ? '#fb7185' : 'rgba(52, 211, 153, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, boss.r + 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Horned Obsidian Armor Body
+      ctx.fillStyle = flash ? '#ffffff' : '#0f172a';
+      ctx.strokeStyle = flash ? '#ffffff' : '#34d399';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+        const rad = i % 2 === 0 ? boss.r : boss.r * 0.84;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing Diamond Core & Crimson Eyes
+      ctx.fillStyle = boss.hp <= boss.maxHp * 0.5 ? '#f43f5e' : '#10b981';
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(12, 0);
+      ctx.lineTo(0, 14);
+      ctx.lineTo(-12, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fda4af';
+      ctx.fillRect(-15, -10, 7, 4);
+      ctx.fillRect(8, -10, 7, 4);
+    }
+
+    function drawProjectiles() {
+      for (const p of state.projectiles) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawParticles() {
+      for (const pt of state.particles) {
+        const alpha = Math.max(0, Math.min(1, pt.life / pt.maxLife));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawTorchlightAndVignette(room) {
+      // 1. Warm Additive Pools of Light around Torches & Hero
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = 0; i < room.torches.length; i++) {
+        const tc = room.torches[i];
+        const r = 105 + Math.sin(state.time * 10 + i * 1.7) * 7;
+        const g = ctx.createRadialGradient(tc.x, tc.y, 4, tc.x, tc.y, r);
+        if (tc.brazier) {
+          g.addColorStop(0, 'rgba(52, 211, 153, 0.22)');
+          g.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        } else {
+          g.addColorStop(0, 'rgba(251, 191, 36, 0.2)');
+          g.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(tc.x, tc.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Warm Hero Torch Aura
+      const heroR = 195 + Math.sin(state.time * 8) * 6;
+      const hg = ctx.createRadialGradient(hero.x, hero.y, 8, hero.x, hero.y, heroR);
+      hg.addColorStop(0, 'rgba(253, 224, 71, 0.11)');
+      hg.addColorStop(0.55, 'rgba(16, 185, 129, 0.05)');
+      hg.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.arc(hero.x, hero.y, heroR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Dynamic Radial Torchlight Darkness Vignette centered on Hero
+      const vig = ctx.createRadialGradient(hero.x, hero.y, 145, hero.x, hero.y, 620);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(0.55, 'rgba(3, 8, 14, 0.28)');
+      vig.addColorStop(1, 'rgba(2, 6, 11, 0.66)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    }
+
+    function drawFloatTexts() {
+      ctx.save();
+      ctx.textAlign = 'center';
+      for (const ft of state.floatTexts) {
+        const alpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
+        ctx.globalAlpha = alpha;
+        ctx.font = `800 ${ft.size}px system-ui, -apple-system, sans-serif`;
+        ctx.fillStyle = '#020617';
+        ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.restore();
+    }
+
+    function drawBossHealthBar(room) {
+      const boss = room.enemies.find((e) => e.isBoss);
+      if (!boss) return;
+
+      const bw = 420;
+      const bh = 14;
+      const bx = (LOGICAL_W - bw) / 2;
+      const by = 54;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(5, 11, 18, 0.88)';
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(bx - 12, by - 24, bw + 24, 46, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fecdd3';
+      ctx.font = '800 12px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(boss.name, LOGICAL_W / 2, by - 8);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 6);
+      ctx.fill();
+
+      const pct = Math.max(0, boss.hp / boss.maxHp);
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw * pct, bh, 6);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawQuestObjectiveBanner(room) {
+      // Hide quest pill while boss HP bar occupies top center
+      if (room.enemies.some((e) => e.isBoss)) return;
+
+      const isBossFloor = state.floor % 3 === 0;
+      let bossAlive = false;
+      for (const r of state.rooms.values()) {
+        if (r.type === 'boss' && r.enemies.length > 0) bossAlive = true;
+      }
+
+      let label = 'Objective: Find the Floor Key';
+      let accent = '#fbbf24';
+      if (!state.hasKey) {
+        label = 'Objective: Find the Golden Floor Key';
+        accent = '#fbbf24';
+      } else if (isBossFloor && bossAlive) {
+        label = 'Objective: Defeat the Floor Guardian';
+        accent = '#fb7185';
+      } else {
+        label = 'Objective: Unlock the Ancient Stairs';
+        accent = '#34d399';
+      }
+
+      ctx.save();
+      ctx.font = '700 13px system-ui, -apple-system, sans-serif';
+      const textW = ctx.measureText(label).width;
+      const pw = textW + 38;
+      const px = (LOGICAL_W - pw) / 2;
+      const py = 14;
+
+      ctx.fillStyle = 'rgba(5, 12, 19, 0.84)';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, 28, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      // Diamond indicator dot
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(px + 15, py + 9);
+      ctx.lineTo(px + 20, py + 14);
+      ctx.lineTo(px + 15, py + 19);
+      ctx.lineTo(px + 10, py + 14);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, px + 26, py + 18.5);
+      ctx.restore();
+    }
+
+    function drawToastBanner() {
+      if (state.toastTimer <= 0) return;
+      const alpha = Math.min(1, state.toastTimer * 2.2);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const w = 430;
+      const h = state.toastSub ? 54 : 36;
+      const x = (LOGICAL_W - w) / 2;
+      const y = LOGICAL_H - h - 20;
+
+      ctx.fillStyle = 'rgba(5, 13, 20, 0.9)';
+      ctx.strokeStyle = state.toastColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = state.toastColor;
+      ctx.font = '800 14px system-ui, -apple-system, sans-serif';
+      ctx.fillText(state.toastText, LOGICAL_W / 2, y + 21);
+
+      if (state.toastSub) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillText(state.toastSub, LOGICAL_W / 2, y + 40);
+      }
+      ctx.restore();
+    }
+
+    function drawMinimap(currentRoom) {
+      const boxSize = 132;
+      const cell = 20;
+      const step = 24;
+      const mx = LOGICAL_W - boxSize - 16;
+      const my = 16;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(5, 12, 18, 0.84)';
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.42)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(mx, my, boxSize, boxSize, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      const originX = mx + (boxSize - (4 * step + cell)) / 2;
+      const originY = my + (boxSize - (4 * step + cell)) / 2;
+
+      // Determine adjacent rooms to explored rooms so doors tease unexplored chambers
+      const visibleAdjacent = new Set();
+      for (const r of state.rooms.values()) {
+        if (!r.explored) continue;
+        for (const d of DIRS) {
+          if (r.doors.has(d.key)) {
+            visibleAdjacent.add(coordKey(r.gx + d.dx, r.gy + d.dy));
+          }
+        }
+      }
+
+      // Draw corridor connectors first
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.lineWidth = 3;
+      for (const r of state.rooms.values()) {
+        if (!r.explored) continue;
+        const cx = originX + r.gx * step + cell / 2;
+        const cy = originY + r.gy * step + cell / 2;
+        for (const d of DIRS) {
+          if (!r.doors.has(d.key)) continue;
+          const neighbor = state.rooms.get(coordKey(r.gx + d.dx, r.gy + d.dy));
+          if (!neighbor) continue;
+          const nx = originX + neighbor.gx * step + cell / 2;
+          const ny = originY + neighbor.gy * step + cell / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+        }
+      }
+
+      // Draw room cells & vector icons
+      for (const [k, r] of state.rooms.entries()) {
+        const isCurrent = r === currentRoom;
+        const isAdj = visibleAdjacent.has(k);
+        if (!r.explored && !isAdj) continue;
+
+        const rx = originX + r.gx * step;
+        const ry = originY + r.gy * step;
+
+        if (!r.explored) {
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.5)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(rx + 2, ry + 2, cell - 4, cell - 4, 4);
+          ctx.fill();
+          ctx.stroke();
+          continue;
+        }
+
+        ctx.fillStyle = isCurrent ? 'rgba(16, 185, 129, 0.42)' : 'rgba(15, 33, 44, 0.95)';
+        ctx.strokeStyle = isCurrent ? '#6ee7b7' : 'rgba(52, 211, 153, 0.45)';
+        ctx.lineWidth = isCurrent ? 2 : 1.3;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, cell, cell, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        const icx = rx + cell / 2;
+        const icy = ry + cell / 2;
+
+        // Key Icon on minimap if key still in room
+        if (r.pickups.some((p) => p.type === 'key')) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(icx - 2, icy, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(icx, icy - 1, 5, 2);
+        } else if (r.chest && !r.chest.opened) {
+          // Unopened Relic Chest marker
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(icx - 4, icy - 3, 8, 6);
+        } else if (r.type === 'exit' || r.type === 'boss') {
+          // Exit Stairs / Boss Crown marker
+          ctx.strokeStyle = r.type === 'boss' ? '#fb7185' : '#34d399';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(icx - 4, icy + 3);
+          ctx.lineTo(icx, icy + 3);
+          ctx.lineTo(icx, icy);
+          ctx.lineTo(icx + 4, icy);
+          ctx.lineTo(icx + 4, icy - 3);
+          ctx.stroke();
+        } else if (isCurrent) {
+          ctx.fillStyle = '#ecfdf5';
+          ctx.beginPath();
+          ctx.arc(icx, icy, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawTransitionScreen() {
+      ctx.fillStyle = '#04080d';
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(LOGICAL_W / 2, LOGICAL_H / 2, 74, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.transitionTitle, LOGICAL_W / 2, LOGICAL_H / 2 + 6);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 14px system-ui, -apple-system, sans-serif';
+      ctx.fillText('+1 Heart Restored in the Sanctuary Light', LOGICAL_W / 2, LOGICAL_H / 2 + 34);
+    }
+
+    /* =========================================================================
+       ANIMATION LOOP & INITIAL PREVIEW FLOOR
+       ========================================================================= */
+    generateFloor(1);
+    state.toastTimer = 0; // Keep start background clean behind Start modal
+
+    let lastTs = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+
+      if (!hub.paused) {
+        update(dt);
+      }
+      render();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

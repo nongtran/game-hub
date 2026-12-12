@@ -1,0 +1,16 @@
+{
+  "order": 2,
+  "id": "2048-pulse",
+  "title": "2048 Pulse",
+  "tagline": "Neon-amber sliding tile fusion with tactical undo & endless overdrive",
+  "description": "Slide and fuse glowing cyber-amber tiles across a 4x4 energy matrix to forge the legendary 2048 core—then push past the limit into endless high-voltage tiers.",
+  "category": "Puzzle",
+  "tags": ["puzzle", "2048", "numbers", "strategy", "logic"],
+  "difficulty": "Easy",
+  "featured": true,
+  "accentColor": "#f59e0b",
+  "controls": ["Arrow Keys / WASD", "Touch / Mouse Swipe", "Z to Undo"],
+  "entry": "./games/2048-pulse/index.html",
+  "thumbnail": "./games/2048-pulse/thumb.svg",
+  "version": "1.0.0"
+}

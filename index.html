@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") || "dark";
+    } catch {}
+  </script>
+  <title>Nexus Arcade — Play 2D, 3D &amp; Adventure Mini-Games Offline</title>
+  <meta name="description" content="Play iconic 2D, 3D, Adventure &amp; Puzzle mini-games instantly and 100% offline. Static zero-backend arcade hub built for GitHub Pages and Vercel.">
+  <meta name="theme-color" content="#070a14">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#/" aria-label="Nexus Arcade Home">
+        <svg class="brand-logo" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <defs>
+            <linearGradient id="hdr-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b1022"/>
+              <stop offset="100%" stop-color="#171336"/>
+            </linearGradient>
+            <linearGradient id="hdr-edge" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="55%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#fb7185"/>
+            </linearGradient>
+          </defs>
+          <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#hdr-bg)" stroke="url(#hdr-edge)" stroke-width="3.5"/>
+          <polygon points="32,11 50,21.5 50,42.5 32,53 14,42.5 14,21.5" fill="none" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="2"/>
+          <path d="M21 43V21l15 16V21" fill="none" stroke="url(#hdr-edge)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="39,27 47,32 39,37" fill="#22d3ee"/>
+        </svg>
+        <span class="brand-wordmark">
+          <span class="brand-title">NEXUS ARCADE</span>
+          <span class="brand-sub">OFFLINE GAME HUB</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link is-active" href="#/" data-nav="home">Home</a>
+        <a class="nav-link" href="#/games" data-nav="games">All Games</a>
+        <div class="nav-categories" role="group" aria-label="Quick category jump">
+          <button type="button" class="nav-cat-btn" data-jump-category="2D">2D</button>
+          <button type="button" class="nav-cat-btn" data-jump-category="3D">3D</button>
+          <button type="button" class="nav-cat-btn" data-jump-category="Adventure">Adventure</button>
+          <button type="button" class="nav-cat-btn" data-jump-category="Puzzle">Puzzle</button>
+        </div>
+        <button type="button" class="nav-add-btn" id="open-manage-games-btn">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 4v12M4 10h12"/>
+          </svg>
+          <span>Add Game</span>
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <div class="status-pill" id="offline-status-pill" data-status="checking" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="offline-status-text">Static Hub</span>
+        </div>
+
+        <button type="button" class="stats-pill" id="header-stats-pill" aria-label="View personal records and favorites">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h8v4a4 4 0 0 1-8 0V3Z"/>
+            <path d="M6 5H4a1 1 0 0 0-1 1v1a3 3 0 0 0 3 3M14 5h2a1 1 0 0 1 1 1v1a3 3 0 0 1-3 3"/>
+            <path d="M10 11v4M7 17h6"/>
+          </svg>
+          <span id="header-records-text">0 Records</span>
+        </button>
+
+        <button type="button" class="icon-btn theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch color theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6.5 6.5 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== LANDING + MAIN GAMES HUB VIEW ==================== -->
+    <div id="home-view" class="view-home">
+      <section id="landing-hero" class="hero-section" aria-labelledby="hero-heading">
+        <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+
+        <div class="container hero-inner">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>ZERO-BACKEND STATIC ARCHITECTURE · INSTANT PLAY</span>
+          </div>
+
+          <h1 id="hero-heading" class="hero-title" tabindex="-1">
+            Play Iconic <span class="text-gradient">2D, 3D &amp; Adventure</span> Mini-Games — Instant &amp; 100% Offline
+          </h1>
+
+          <p class="hero-subtitle">
+            No downloads, no accounts, and zero server dependencies. Dive into responsive Canvas &amp; WebGL worlds with local high-score persistence, keyboard &amp; touch controls, and seamless offline PWA caching.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="#/games" class="btn btn-primary" id="hero-explore-btn">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="6" height="6" rx="1.5"/>
+                <rect x="11" y="3" width="6" height="6" rx="1.5"/>
+                <rect x="3" y="11" width="6" height="6" rx="1.5"/>
+                <rect x="11" y="11" width="6" height="6" rx="1.5"/>
+              </svg>
+              <span>Explore All Games</span>
+            </a>
+
+            <button type="button" class="btn btn-secondary" id="hero-play-featured-btn">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M6.5 4.2a1 1 0 0 1 1.52-.85l8 5a1 1 0 0 1 0 1.7l-8 5A1 1 0 0 1 6.5 14.2V4.2Z"/>
+              </svg>
+              <span>Play Featured</span>
+            </button>
+
+            <button type="button" class="btn btn-ghost" id="hero-random-game-btn">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="14" height="14" rx="3"/>
+                <circle cx="7" cy="7" r="1" fill="currentColor"/>
+                <circle cx="13" cy="7" r="1" fill="currentColor"/>
+                <circle cx="10" cy="10" r="1" fill="currentColor"/>
+                <circle cx="7" cy="13" r="1" fill="currentColor"/>
+                <circle cx="13" cy="13" r="1" fill="currentColor"/>
+              </svg>
+              <span>Random Game</span>
+            </button>
+          </div>
+
+          <dl class="hero-metrics" aria-label="Arcade hub statistics">
+            <div class="metric-card">
+              <dt>Total Games</dt>
+              <dd id="metric-total-games">--</dd>
+            </div>
+            <div class="metric-card">
+              <dt>4 Genres</dt>
+              <dd>2D · 3D · Adventure · Puzzle</dd>
+            </div>
+            <div class="metric-card">
+              <dt>Personal Best Records</dt>
+              <dd id="metric-records-count">0</dd>
+            </div>
+            <div class="metric-card">
+              <dt>Runtime Mode</dt>
+              <dd class="metric-accent">100% Offline PWA</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Featured Spotlight Bento Grid -->
+      <section id="featured-section" class="hub-section container" aria-labelledby="featured-heading">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">EDITOR'S PICKS</p>
+            <h2 id="featured-heading" class="section-title">Featured Spotlight</h2>
+          </div>
+          <a href="#/games" class="section-link" id="featured-all-link">
+            <span>Browse Full Catalog</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 10h12M11 5l5 5-5 5"/>
+            </svg>
+          </a>
+        </div>
+        <div id="featured-bento-grid" class="featured-bento-grid"></div>
+      </section>
+
+      <!-- Browse by Category Cards -->
+      <section id="categories-section" class="hub-section container" aria-labelledby="categories-heading">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">CHOOSE YOUR DIMENSION</p>
+            <h2 id="categories-heading" class="section-title">Browse by Category</h2>
+          </div>
+        </div>
+
+        <div class="category-cards-grid" id="category-cards-grid">
+          <button type="button" class="category-card" data-select-category="2D" data-cat-theme="2d">
+            <div class="category-card-art" aria-hidden="true">
+              <svg viewBox="0 0 120 84" width="120" height="84" fill="none">
+                <rect x="8" y="14" width="104" height="56" rx="12" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+                <path d="M24 52l18-18 14 14 22-24 18 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="42" cy="34" r="5" fill="currentColor"/>
+                <circle cx="78" cy="24" r="6" fill="currentColor" fill-opacity="0.85"/>
+                <rect x="20" y="22" width="10" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="category-card-top">
+              <span class="category-card-title">2D Arcade</span>
+              <span class="category-card-count" data-cat-count="2D">0 Games</span>
+            </div>
+            <p class="category-card-desc">High-velocity reflex classics, neon shooters, brick breakers, and pixel-tight movement.</p>
+            <span class="category-card-cta">
+              <span>Filter 2D Games</span>
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 10h10M11 6l4 4-4 4"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="category-card" data-select-category="3D" data-cat-theme="3d">
+            <div class="category-card-art" aria-hidden="true">
+              <svg viewBox="0 0 120 84" width="120" height="84" fill="none">
+                <polygon points="60,10 98,30 98,58 60,76 22,58 22,30" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M60 10v32M60 42l38-12M60 42L22 30M60 42v34" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
+                <polygon points="60,22 82,34 60,45 38,34" fill="currentColor" fill-opacity="0.28"/>
+              </svg>
+            </div>
+            <div class="category-card-top">
+              <span class="category-card-title">3D Worlds</span>
+              <span class="category-card-count" data-cat-count="3D">0 Games</span>
+            </div>
+            <p class="category-card-desc">Immersive WebGL arenas, spatial depth runners, orbit defense, and real-time 3D lighting.</p>
+            <span class="category-card-cta">
+              <span>Filter 3D Games</span>
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 10h10M11 6l4 4-4 4"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="category-card" data-select-category="Adventure" data-cat-theme="adventure">
+            <div class="category-card-art" aria-hidden="true">
+              <svg viewBox="0 0 120 84" width="120" height="84" fill="none">
+                <circle cx="60" cy="42" r="29" stroke="currentColor" stroke-width="2.5"/>
+                <circle cx="60" cy="42" r="22" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <polygon points="60,20 68,42 60,64 52,42" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="2"/>
+                <polygon points="38,42 60,34 82,42 60,50" stroke="currentColor" stroke-width="2"/>
+                <circle cx="60" cy="42" r="3.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="category-card-top">
+              <span class="category-card-title">Adventure</span>
+              <span class="category-card-count" data-cat-count="Adventure">0 Games</span>
+            </div>
+            <p class="category-card-desc">Atmospheric quests, procedural dungeon delves, relic hunts, and tactical survival.</p>
+            <span class="category-card-cta">
+              <span>Filter Adventure</span>
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 10h10M11 6l4 4-4 4"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="category-card" data-select-category="Puzzle" data-cat-theme="puzzle">
+            <div class="category-card-art" aria-hidden="true">
+              <svg viewBox="0 0 120 84" width="120" height="84" fill="none">
+                <rect x="28" y="14" width="28" height="26" rx="5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.4"/>
+                <rect x="64" y="14" width="28" height="26" rx="5" stroke="currentColor" stroke-width="2.4"/>
+                <rect x="28" y="46" width="28" height="26" rx="5" stroke="currentColor" stroke-width="2.4"/>
+                <rect x="64" y="46" width="28" height="26" rx="5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.4"/>
+                <path d="M56 27h8M42 40v6M78 40v6M56 59h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="category-card-top">
+              <span class="category-card-title">Puzzle Classics</span>
+              <span class="category-card-count" data-cat-count="Puzzle">0 Games</span>
+            </div>
+            <p class="category-card-desc">Clever logic grids, tile synthesis, circuit routing, and satisfying chain reactions.</p>
+            <span class="category-card-cta">
+              <span>Filter Puzzles</span>
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 10h10M11 6l4 4-4 4"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Recently Played Strip -->
+      <section id="recent-section" class="hub-section container" aria-labelledby="recent-heading" hidden>
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">CONTINUE SESSION</p>
+            <h2 id="recent-heading" class="section-title">Recently Played</h2>
+          </div>
+          <button type="button" class="btn-subtle" id="clear-recent-btn">Clear History</button>
+        </div>
+        <div id="recent-games-strip" class="recent-games-strip"></div>
+      </section>
+
+      <!-- Main All-Games Catalog -->
+      <section id="catalog-section" class="hub-section container" aria-labelledby="catalog-heading">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">ARCADE LIBRARY</p>
+            <h2 id="catalog-heading" class="section-title" tabindex="-1">All Games Catalog</h2>
+          </div>
+          <p id="catalog-status" class="catalog-status" role="status" aria-atomic="true">Loading games...</p>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="toolbar-row-primary">
+            <div class="filter-chips" role="group" aria-label="Filter games by category">
+              <button type="button" class="filter-chip" data-filter-cat="All" aria-pressed="true">
+                <span>All</span>
+                <span class="chip-count" data-chip-count="All">0</span>
+              </button>
+              <button type="button" class="filter-chip" data-filter-cat="2D" aria-pressed="false">
+                <span>2D</span>
+                <span class="chip-count" data-chip-count="2D">0</span>
+              </button>
+              <button type="button" class="filter-chip" data-filter-cat="3D" aria-pressed="false">
+                <span>3D</span>
+                <span class="chip-count" data-chip-count="3D">0</span>
+              </button>
+              <button type="button" class="filter-chip" data-filter-cat="Adventure" aria-pressed="false">
+                <span>Adventure</span>
+                <span class="chip-count" data-chip-count="Adventure">0</span>
+              </button>
+              <button type="button" class="filter-chip" data-filter-cat="Puzzle" aria-pressed="false">
+                <span>Puzzle</span>
+                <span class="chip-count" data-chip-count="Puzzle">0</span>
+              </button>
+              <button type="button" class="filter-chip" data-filter-cat="Favorites" aria-pressed="false">
+                <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <path d="M10 17.2s-6.4-4.1-6.4-8.8A3.7 3.7 0 0 1 10 5.9a3.7 3.7 0 0 1 6.4 2.5c0 4.7-6.4 8.8-6.4 8.8Z"/>
+                </svg>
+                <span>Favorites</span>
+                <span class="chip-count" data-chip-count="Favorites">0</span>
+              </button>
+            </div>
+
+            <div class="display-mode-group" role="group" aria-label="Catalog display mode">
+              <button type="button" class="mode-switch-btn" id="mode-grid-btn" data-view-mode="grid" aria-pressed="true">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <rect x="3" y="3" width="5.5" height="5.5" rx="1"/>
+                  <rect x="11.5" y="3" width="5.5" height="5.5" rx="1"/>
+                  <rect x="3" y="11.5" width="5.5" height="5.5" rx="1"/>
+                  <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1"/>
+                </svg>
+                <span>Filter Grid</span>
+              </button>
+              <button type="button" class="mode-switch-btn" id="mode-grouped-btn" data-view-mode="grouped" aria-pressed="false">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                  <path d="M3 5h14M3 9h9M3 13h14M3 17h9"/>
+                </svg>
+                <span>Group by Category</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-row-secondary">
+            <div class="search-control">
+              <label for="game-search" class="control-label">Search</label>
+              <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="9" cy="9" r="5.5"/>
+                  <path d="m13.2 13.2 3.8 3.8"/>
+                </svg>
+                <input
+                  type="search"
+                  id="game-search"
+                  name="game-search"
+                  placeholder="Filter by title, tagline, description, or tag..."
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <button type="button" class="clear-input-btn" id="clear-search-btn" aria-label="Clear search" hidden>
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M5 5l10 10M15 5 5 15"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="sort-control">
+              <label for="game-sort" class="control-label">Sort by</label>
+              <select id="game-sort" name="game-sort">
+                <option value="featured">Featured</option>
+                <option value="title">Title (A–Z)</option>
+                <option value="most-played">Most Played</option>
+                <option value="highest-score">Highest Score</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="catalog-mount" class="catalog-mount"></div>
+      </section>
+    </div>
+
+    <!-- ==================== GAME PLAYER ARENA VIEW ==================== -->
+    <section id="player-view" class="view-player" aria-labelledby="player-game-title" hidden>
+      <div class="container player-shell">
+        <div class="player-chrome">
+          <div class="player-chrome-main">
+            <button type="button" class="btn btn-back" id="player-back-btn">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 10H5M9 6l-4 4 4 4"/>
+              </svg>
+              <span>Back to Games</span>
+            </button>
+
+            <div class="player-heading-wrap">
+              <h1 id="player-game-title" class="player-title" tabindex="-1">Loading Game...</h1>
+              <span id="player-category-badge" class="badge badge-category">2D</span>
+            </div>
+          </div>
+
+          <div class="player-hud" aria-label="Game score display">
+            <div class="hud-cell">
+              <span class="hud-label">LIVE SCORE</span>
+              <strong id="player-live-score" class="hud-number">0</strong>
+            </div>
+            <div class="hud-sep" aria-hidden="true"></div>
+            <div class="hud-cell">
+              <span class="hud-label">PERSONAL BEST</span>
+              <div class="hud-best-wrap">
+                <strong id="player-best-score" class="hud-number hud-best">0</strong>
+                <span id="player-new-record" class="new-record-badge" hidden>NEW!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-toolbar" role="toolbar" aria-label="Arena controls">
+            <button type="button" class="arena-btn" id="player-pause-btn" aria-pressed="false" aria-label="Pause game">
+              <svg class="icon-pause" viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true">
+                <rect x="5" y="4" width="3.5" height="12" rx="1"/>
+                <rect x="11.5" y="4" width="3.5" height="12" rx="1"/>
+              </svg>
+              <svg class="icon-play" viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true" hidden>
+                <path d="M6 4.2a1 1 0 0 1 1.53-.85l8 5a1 1 0 0 1 0 1.7l-8 5A1 1 0 0 1 6 14.2v-10Z"/>
+              </svg>
+              <span class="arena-btn-label" id="player-pause-label">Pause</span>
+            </button>
+
+            <button type="button" class="arena-btn" id="player-restart-btn" aria-label="Restart game">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6L3.5 7.2"/>
+                <path d="M3.5 3.6v3.6h3.6"/>
+              </svg>
+              <span class="arena-btn-label">Restart</span>
+            </button>
+
+            <button type="button" class="arena-btn" id="player-mute-btn" aria-pressed="false" aria-label="Mute audio">
+              <svg class="icon-unmuted" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5 5.5 8H3v4h2.5L9 15V5Z"/>
+                <path d="M12.5 7.5a3.5 3.5 0 0 1 0 5M14.8 5.4a6.5 6.5 0 0 1 0 9.2"/>
+              </svg>
+              <svg class="icon-muted" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M9 5 5.5 8H3v4h2.5L9 15V5Z"/>
+                <path d="m13 8 4 4M17 8l-4 4"/>
+              </svg>
+              <span class="arena-btn-label" id="player-mute-label">Audio</span>
+            </button>
+
+            <button type="button" class="arena-btn arena-icon-only" id="player-fav-btn" aria-pressed="false" aria-label="Favorite game">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path class="heart-path" d="M10 16.8s-6.2-3.9-6.2-8.4a3.6 3.6 0 0 1 6.2-2.4 3.6 3.6 0 0 1 6.2 2.4c0 4.5-6.2 8.4-6.2 8.4Z"/>
+              </svg>
+            </button>
+
+            <a class="arena-btn arena-icon-only" id="player-standalone-link" href="./" target="_blank" rel="noopener" aria-label="Open standalone game in new tab">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 4h5v5M16 4 9.5 10.5"/>
+                <path d="M15 11.5V15a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 15V6.5A1.5 1.5 0 0 1 5.5 5H9"/>
+              </svg>
+            </a>
+
+            <button type="button" class="arena-btn arena-icon-only" id="player-fullscreen-btn" aria-label="Enter fullscreen">
+              <svg class="icon-fs-enter" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 7V3.5H7M13 3.5h3.5V7M16.5 13v3.5H13M7 16.5H3.5V13"/>
+              </svg>
+              <svg class="icon-fs-exit" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M7 3.5V7H3.5M16.5 7H13V3.5M13 16.5V13h3.5M3.5 13H7v3.5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="player-stage-container" id="player-stage-container">
+          <div class="stage-loader" id="stage-loader" aria-hidden="true">
+            <span class="stage-spinner"></span>
+            <span>Booting Game Cartridge...</span>
+          </div>
+          <iframe
+            id="game-frame"
+            class="game-frame"
+            src="about:blank"
+            allow="fullscreen; autoplay"
+            title="Nexus Arcade Interactive Game Stage"
+          ></iframe>
+        </div>
+
+        <div class="player-details-grid">
+          <div class="detail-panel">
+            <div class="detail-panel-head">
+              <h2>About This Game</h2>
+              <div class="detail-meta-pills">
+                <span id="player-difficulty" class="badge badge-difficulty">Medium</span>
+                <span id="player-version" class="badge badge-version">v1.0.0</span>
+              </div>
+            </div>
+            <p id="player-description" class="player-description"></p>
+            <div id="player-tags-list" class="tag-cloud" aria-label="Game tags"></div>
+          </div>
+
+          <div class="detail-panel">
+            <div class="detail-panel-head">
+              <h2>Controls Cheat-Sheet</h2>
+            </div>
+            <ul id="player-controls-list" class="controls-cheat-list"></ul>
+            <p class="controls-hint">
+              Keyboard inputs are routed directly to the arena. Click inside the stage or press <strong>Resume</strong> to refocus anytime.
+            </p>
+          </div>
+        </div>
+
+        <div class="related-section">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">INSTANT SWITCH</p>
+              <h2 class="section-title">More Games You'll Like</h2>
+            </div>
+            <a href="#/games" class="section-link">
+              <span>View All Games</span>
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5"/>
+              </svg>
+            </a>
+          </div>
+          <div id="related-games-grid" class="games-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-title">NEXUS ARCADE</span>
+        <p class="footer-copy">
+          100% static, zero-dependency mini-games hub. All assets, scores, and offline caches run locally in your browser.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="#/">Home</a>
+        <a href="#/games">All Games</a>
+        <button type="button" class="footer-btn-link" id="footer-manage-games-btn">Add / Manage Games</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native Modal Dialog: Easy to Add / Remove / Update Games -->
+  <dialog id="manage-games-dialog" closedby="any" aria-labelledby="manage-games-title">
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <div>
+          <p class="section-kicker">MODULAR STATIC REGISTRY</p>
+          <h1 id="manage-games-title" class="dialog-title">Add, Update or Remove Games</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="icon-btn" aria-label="Close dialog" autofocus>
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 5l10 10M15 5 5 15"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <p class="dialog-lead">
+        Every game lives in its own self-contained folder under <code>games/&lt;slug&gt;/</code>. Our zero-dependency Node CLI scaffolds templates, validates manifests, and rebuilds both <code>games/registry.json</code> and the offline Service Worker precache manifest automatically.
+      </p>
+
+      <div class="cli-steps">
+        <div class="cli-step">
+          <div class="cli-step-head">
+            <span class="cli-step-title">1. Scaffold a New Game (`2D`, `3D`, `Adventure`, or `Puzzle`)</span>
+            <button type="button" class="copy-cmd-btn" data-copy="npm run game:add -- my-game --category 2D">Copy</button>
+          </div>
+          <pre class="cli-code"><code>npm run game:add -- my-game --category 2D</code></pre>
+        </div>
+
+        <div class="cli-step">
+          <div class="cli-step-head">
+            <span class="cli-step-title">2. Sync Registry &amp; Offline Precache After Edits</span>
+            <button type="button" class="copy-cmd-btn" data-copy="npm run game:sync">Copy</button>
+          </div>
+          <pre class="cli-code"><code>npm run game:sync</code></pre>
+        </div>
+
+        <div class="cli-step">
+          <div class="cli-step-head">
+            <span class="cli-step-title">3. Remove a Game Cleanly</span>
+            <button type="button" class="copy-cmd-btn" data-copy="npm run game:remove -- my-game">Copy</button>
+          </div>
+          <pre class="cli-code"><code>npm run game:remove -- my-game</code></pre>
+        </div>
+      </div>
+
+      <div class="dialog-columns">
+        <div class="dialog-box">
+          <h2>Self-Contained Folder Layout</h2>
+          <pre class="cli-tree"><code>games/&lt;slug&gt;/
+├── game.json    # Metadata, controls &amp; category
+├── index.html   # Game canvas + HubBridge SDK
+└── thumb.svg    # 640×360 offline cover art</code></pre>
+        </div>
+
+        <div class="dialog-box">
+          <h2>GitHub Pages &amp; Vercel Ready</h2>
+          <p>
+            All paths use relative <code>./</code> URLs with hash routing (<code>#/play/&lt;id&gt;</code>), so static deployments work out of the box at root (<code>/</code>) on Vercel and under subpaths (<code>/game-hub/</code>) on GitHub Pages.
+          </p>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <form method="dialog">
+          <button type="submit" class="btn btn-primary">Done</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>

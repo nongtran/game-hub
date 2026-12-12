@@ -1,0 +1,19 @@
+{
+  "name": "nexus-arcade-game-hub",
+  "version": "1.0.0",
+  "description": "Offline-first static mini-games hub (2D, 3D, Adventure, Puzzle) ready for GitHub Pages and Vercel",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs",
+    "game:sync": "node scripts/manage-games.mjs sync",
+    "game:validate": "node scripts/manage-games.mjs validate",
+    "game:add": "node scripts/manage-games.mjs add",
+    "game:remove": "node scripts/manage-games.mjs remove",
+    "game:list": "node scripts/manage-games.mjs list",
+    "test": "node scripts/verify-hub.mjs"
+  },
+  "devDependencies": {
+    "three": "^0.170.0"
+  }
+}

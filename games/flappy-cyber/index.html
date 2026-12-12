@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flappy Cyber — Nexus Arcade</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050814;
+      color: #f8fafc;
+      font-family: 'Chakra Petch', 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(5, 8, 20, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 10;
+    }
+    .overlay[hidden] {
+      display: none !important;
+    }
+    .card {
+      width: min(370px, calc(100% - 28px));
+      padding: 24px 22px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.68);
+      text-align: center;
+    }
+    .kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .card h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .medal-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(7, 11, 24, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .medal-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.75rem;
+      border: 3px solid currentColor;
+      flex-shrink: 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+      text-align: left;
+    }
+    .stats-grid span {
+      display: block;
+      font-size: 0.68rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .stats-grid strong {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .btn-play {
+      width: 100%;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #04101e;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(56, 189, 248, 0.5);
+    }
+    .btn-play:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="arena" id="arena">
+    <canvas id="game-canvas" aria-label="Flappy Cyber game canvas"></canvas>
+
+    <div class="overlay" id="start-overlay">
+      <div class="card">
+        <div class="kicker">2D REFLEX FLYER</div>
+        <h1>Flappy Cyber</h1>
+        <p>Tap, click, or press <strong>Space / W / Up</strong> to fire wing thrusters and weave between high-voltage plasma gates.</p>
+        <button type="button" class="btn-play" id="start-btn">Launch Flight</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="gameover-overlay" hidden>
+      <div class="card">
+        <div class="kicker">SIGNAL LOST</div>
+        <h1>Flight Terminated</h1>
+        <div class="medal-row">
+          <div class="medal-badge" id="medal-badge">RANK</div>
+          <div class="stats-grid">
+            <div>
+              <span>Gates</span>
+              <strong id="final-score">0</strong>
+            </div>
+            <div>
+              <span>Best</span>
+              <strong id="final-best">0</strong>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-play" id="restart-btn">Fly Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { HubBridge } from '../sdk/hub-bridge.js';
+
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const startOverlay = document.getElementById('start-overlay');
+    const gameoverOverlay = document.getElementById('gameover-overlay');
+    const startBtn = document.getElementById('start-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalBestEl = document.getElementById('final-best');
+    const medalBadgeEl = document.getElementById('medal-badge');
+
+    let vw = 800;
+    let vh = 500;
+    let groundY = 460;
+
+    const GRAVITY = 1520;
+    const FLAP_IMPULSE = -475;
+    const PIPE_WIDTH = 66;
+    const PIPE_SPEED_BASE = 225;
+
+    let state = 'idle'; // 'idle' | 'playing' | 'gameover'
+    let score = 0;
+    let flashAlpha = 0;
+    let scrollX = 0;
+    let spawnTimer = 0;
+    let cooldownUntil = 0;
+
+    let drone = { x: 180, y: 230, vy: 0, r: 16, angle: 0 };
+    let pipes = [];
+    let particles = [];
+    let stars = [];
+    let skyline = [];
+
+    const hub = new HubBridge({
+      gameId: 'flappy-cyber',
+      onRestart: () => startGame()
+    });
+
+    function buildBackdrop() {
+      stars = Array.from({ length: 48 }, (_, i) => ({
+        x: (i * 137) % vw,
+        y: (i * 79) % Math.max(120, groundY - 90),
+        r: 1 + (i % 3) * 0.7,
+        twinkle: i * 0.8
+      }));
+
+      skyline = [];
+      let bx = 0;
+      while (bx < vw + 240) {
+        const w = 38 + Math.floor(Math.random() * 44);
+        const h = 65 + Math.floor(Math.random() * 135);
+        skyline.push({ x: bx, w, h });
+        bx += w + 6;
+      }
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vw = Math.max(320, window.innerWidth);
+      vh = Math.max(320, window.innerHeight);
+      groundY = vh - 36;
+      canvas.width = vw * dpr;
+      canvas.height = vh * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drone.x = Math.min(210, Math.max(95, vw * 0.26));
+      if (state === 'idle') drone.y = groundY * 0.46;
+      buildBackdrop();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function resetState() {
+      score = 0;
+      flashAlpha = 0;
+      spawnTimer = 0.35;
+      pipes = [];
+      particles = [];
+      drone = {
+        x: Math.min(210, Math.max(95, vw * 0.26)),
+        y: groundY * 0.46,
+        vy: 0,
+        r: 16,
+        angle: 0
+      };
+    }
+
+    function flap() {
+      if (hub.paused) return;
+      if (state === 'idle') {
+        startGame();
+      }
+      if (state !== 'playing') return;
+
+      drone.vy = FLAP_IMPULSE;
+      hub.sfx.jump();
+
+      for (let i = 0; i < 8; i++) {
+        particles.push({
+          x: drone.x - 16,
+          y: drone.y + 4,
+          vx: -80 - Math.random() * 110,
+          vy: (Math.random() - 0.5) * 110,
+          life: 1,
+          color: i % 2 === 0 ? '#38bdf8' : '#fde047',
+          size: 2.5 + Math.random() * 3
+        });
+      }
+    }
+
+    function startGame() {
+      resetState();
+      state = 'playing';
+      startOverlay.hidden = true;
+      gameoverOverlay.hidden = true;
+      hub.reportScore(0);
+      flap();
+    }
+
+    function resolveMedal(pts) {
+      if (pts >= 50) return { label: 'PLAT', color: '#38bdf8' };
+      if (pts >= 30) return { label: 'GOLD', color: '#facc15' };
+      if (pts >= 15) return { label: 'SILV', color: '#cbd5e1' };
+      if (pts >= 5) return { label: 'BRNZ', color: '#fb923c' };
+      return { label: 'ROOK', color: '#64748b' };
+    }
+
+    function triggerCrash() {
+      if (state !== 'playing') return;
+      state = 'gameover';
+      flashAlpha = 0.75;
+      cooldownUntil = performance.now() + 450;
+      hub.sfx.hit();
+      hub.sfx.gameover();
+
+      const res = hub.reportGameOver(score);
+      finalScoreEl.textContent = String(score);
+      finalBestEl.textContent = String(res.highScore);
+
+      const medal = resolveMedal(score);
+      medalBadgeEl.textContent = medal.label;
+      medalBadgeEl.style.color = medal.color;
+      gameoverOverlay.hidden = false;
+    }
+
+    function spawnPipe() {
+      const gap = Math.max(122, 162 - Math.min(score, 40) * 0.85);
+      const minCenter = 74 + gap * 0.5;
+      const maxCenter = groundY - 74 - gap * 0.5;
+      const baseCenter = minCenter + Math.random() * Math.max(20, maxCenter - minCenter);
+      const oscillates = score >= 12;
+
+      pipes.push({
+        x: vw + 40,
+        gap,
+        baseCenter,
+        centerY: baseCenter,
+        phase: Math.random() * Math.PI * 2,
+        amp: oscillates ? Math.min(44, 18 + (score - 12) * 0.9) : 0,
+        scored: false
+      });
+    }
+
+    startBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+
+    restartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+
+    canvas.addEventListener('pointerdown', () => {
+      if (state === 'idle' || state === 'playing') {
+        flap();
+      } else if (state === 'gameover' && performance.now() > cooldownUntil) {
+        startGame();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        if (state === 'idle' || state === 'playing') {
+          flap();
+        } else if (state === 'gameover' && performance.now() > cooldownUntil) {
+          startGame();
+        }
+      }
+    });
+
+    let prevTime = performance.now();
+
+    function update(dt, now) {
+      if (hub.paused) return;
+
+      if (flashAlpha > 0) {
+        flashAlpha = Math.max(0, flashAlpha - dt * 2.4);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt * 2.4;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (state === 'idle') {
+        scrollX += 60 * dt;
+        drone.y = groundY * 0.46 + Math.sin(now * 0.004) * 10;
+        drone.angle = Math.sin(now * 0.004) * 0.08;
+        return;
+      }
+
+      if (state !== 'playing') return;
+
+      const speed = PIPE_SPEED_BASE + Math.min(score * 2.4, 125);
+      scrollX += speed * dt;
+
+      // Drone physics
+      drone.vy += GRAVITY * dt;
+      drone.y += drone.vy * dt;
+      drone.angle = Math.max(-0.48, Math.min(1.15, drone.vy / 560));
+
+      if (drone.y - drone.r <= 0) {
+        drone.y = drone.r;
+        drone.vy = 0;
+      }
+      if (drone.y + drone.r >= groundY) {
+        drone.y = groundY - drone.r;
+        triggerCrash();
+        return;
+      }
+
+      // Pipes
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnPipe();
+        spawnTimer = Math.max(1.18, 1.68 - Math.min(score, 35) * 0.011);
+      }
+
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const pipe = pipes[i];
+        pipe.x -= speed * dt;
+        if (pipe.amp > 0) {
+          pipe.centerY = pipe.baseCenter + Math.sin(now * 0.0028 + pipe.phase) * pipe.amp;
+        }
+
+        const topBottom = pipe.centerY - pipe.gap * 0.5;
+        const botTop = pipe.centerY + pipe.gap * 0.5;
+
+        // Score check
+        if (!pipe.scored && pipe.x + PIPE_WIDTH < drone.x) {
+          pipe.scored = true;
+          score++;
+          hub.sfx.pickup();
+          hub.reportScore(score);
+        }
+
+        // Circle-AABB collision with forgiving 3px hitbox inset
+        const hitR = drone.r - 2.5;
+        if (drone.x + hitR > pipe.x && drone.x - hitR < pipe.x + PIPE_WIDTH) {
+          if (drone.y - hitR < topBottom || drone.y + hitR > botTop) {
+            triggerCrash();
+            return;
+          }
+        }
+
+        if (pipe.x + PIPE_WIDTH < -40) {
+          pipes.splice(i, 1);
+        }
+      }
+    }
+
+    function draw(now) {
+      // Sky gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, vh);
+      bg.addColorStop(0, '#050816');
+      bg.addColorStop(0.6, '#0c1938');
+      bg.addColorStop(1, '#1c1947');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, vw, vh);
+
+      // Synthwave sun
+      const sunX = vw * 0.76;
+      const sunY = groundY * 0.34;
+      const sunGrad = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 96);
+      sunGrad.addColorStop(0, 'rgba(251, 113, 133, 0.42)');
+      sunGrad.addColorStop(0.55, 'rgba(168, 85, 247, 0.16)');
+      sunGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 96, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Twinkling stars
+      for (const s of stars) {
+        const alpha = 0.35 + 0.45 * Math.sin(now * 0.002 + s.twinkle);
+        ctx.fillStyle = `rgba(224, 242, 254, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Parallax cyber skyline
+      const skyShift = (scrollX * 0.25) % 240;
+      ctx.fillStyle = '#091126';
+      for (const b of skyline) {
+        const drawX = b.x - skyShift;
+        ctx.fillRect(drawX, groundY - b.h, b.w, b.h);
+      }
+
+      // Plasma Gates
+      for (const pipe of pipes) {
+        const topH = Math.max(0, pipe.centerY - pipe.gap * 0.5);
+        const botY = pipe.centerY + pipe.gap * 0.5;
+        const botH = Math.max(0, groundY - botY);
+
+        const pGrad = ctx.createLinearGradient(pipe.x, 0, pipe.x + PIPE_WIDTH, 0);
+        pGrad.addColorStop(0, '#0369a1');
+        pGrad.addColorStop(0.48, '#38bdf8');
+        pGrad.addColorStop(1, '#075985');
+
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(pipe.x, 0, PIPE_WIDTH, topH);
+        ctx.fillRect(pipe.x, botY, PIPE_WIDTH, botH);
+
+        // Glowing emitter caps
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(pipe.x - 5, topH - 14, PIPE_WIDTH + 10, 14);
+        ctx.fillRect(pipe.x - 5, botY, PIPE_WIDTH + 10, 14);
+      }
+
+      // Thruster particles
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Cyber Drone
+      ctx.save();
+      ctx.translate(drone.x, drone.y);
+      ctx.rotate(drone.angle);
+
+      // Rear thruster glow
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(-20, 1, 7, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Body
+      const dGrad = ctx.createLinearGradient(-18, -14, 18, 14);
+      dGrad.addColorStop(0, '#fde047');
+      dGrad.addColorStop(1, '#f97316');
+      ctx.fillStyle = dGrad;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 19, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Wing fin
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(-4, -1);
+      ctx.lineTo(-16, -12);
+      ctx.lineTo(4, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Visor eye & beak fin
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(8, -3, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(9.2, -3.8, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.moveTo(17, -2);
+      ctx.lineTo(27, 2);
+      ctx.lineTo(17, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+
+      // Cyber Highway Ground
+      ctx.fillStyle = '#070b18';
+      ctx.fillRect(0, groundY, vw, vh - groundY);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(vw, groundY);
+      ctx.stroke();
+
+      const stripeOffset = scrollX % 36;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 2;
+      for (let sx = -stripeOffset; sx < vw + 36; sx += 36) {
+        ctx.beginPath();
+        ctx.moveTo(sx, groundY + 4);
+        ctx.lineTo(sx - 16, vh);
+        ctx.stroke();
+      }
+
+      // Live HUD Score while playing
+      if (state === 'playing') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 44px "Chakra Petch", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+        ctx.shadowBlur = 12;
+        ctx.fillText(String(score), vw * 0.5, 62);
+        ctx.shadowBlur = 0;
+      }
+
+      if (flashAlpha > 0) {
+        ctx.fillStyle = `rgba(248, 250, 252, ${flashAlpha.toFixed(2)})`;
+        ctx.fillRect(0, 0, vw, vh);
+      }
+    }
+
+    function frame(now) {
+      const dt = Math.min(0.04, (now - prevTime) / 1000);
+      prevTime = now;
+      update(dt, now);
+      draw(now);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

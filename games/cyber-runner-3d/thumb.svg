@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050410"/>
+      <stop offset="42%" stop-color="#170930"/>
+      <stop offset="72%" stop-color="#4a0d4f"/>
+      <stop offset="100%" stop-color="#120824"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="45%" stop-color="#fb923c"/>
+      <stop offset="85%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#9d174d"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#c026d3" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#050410" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#140b29"/>
+      <stop offset="100%" stop-color="#070714"/>
+    </linearGradient>
+    <linearGradient id="wingPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#be185d"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <clipPath id="sunClip">
+      <circle cx="320" cy="146" r="68"/>
+    </clipPath>
+  </defs>
+
+  <!-- Sky & stars -->
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <rect width="640" height="360" fill="url(#sunGlow)"/>
+  <g fill="#f8fafc" opacity="0.75">
+    <circle cx="58" cy="36" r="1.3"/>
+    <circle cx="118" cy="64" r="1"/>
+    <circle cx="176" cy="28" r="1.5"/>
+    <circle cx="242" cy="48" r="1.1"/>
+    <circle cx="412" cy="34" r="1.4"/>
+    <circle cx="486" cy="58" r="1"/>
+    <circle cx="548" cy="26" r="1.6"/>
+    <circle cx="596" cy="70" r="1.2"/>
+    <circle cx="84" cy="96" r="1"/>
+    <circle cx="525" cy="94" r="1.1"/>
+  </g>
+
+  <!-- Segmented Synthwave Sun -->
+  <g clip-path="url(#sunClip)">
+    <circle cx="320" cy="146" r="68" fill="url(#sun)"/>
+    <rect x="240" y="152" width="160" height="3.5" fill="#2c0b3a"/>
+    <rect x="240" y="163" width="160" height="4.5" fill="#2c0b3a"/>
+    <rect x="240" y="175" width="160" height="6" fill="#250934"/>
+    <rect x="240" y="189" width="160" height="8" fill="#1e082c"/>
+    <rect x="240" y="203" width="160" height="10" fill="#180826"/>
+  </g>
+
+  <!-- Distant Wireframe Cyber Mountains -->
+  <polygon points="0,188 64,138 128,174 188,128 256,188" fill="#120724" stroke="#a855f7" stroke-width="1.4" stroke-opacity="0.55"/>
+  <polygon points="384,188 450,130 512,172 574,134 640,188" fill="#120724" stroke="#a855f7" stroke-width="1.4" stroke-opacity="0.55"/>
+  <line x1="64" y1="138" x2="88" y2="188" stroke="#ec4899" stroke-width="1" opacity="0.4"/>
+  <line x1="188" y1="128" x2="170" y2="188" stroke="#22d3ee" stroke-width="1" opacity="0.4"/>
+  <line x1="450" y1="130" x2="466" y2="188" stroke="#22d3ee" stroke-width="1" opacity="0.4"/>
+  <line x1="574" y1="134" x2="554" y2="188" stroke="#ec4899" stroke-width="1" opacity="0.4"/>
+
+  <!-- Ground Horizon Floor -->
+  <rect x="0" y="188" width="640" height="172" fill="#070512"/>
+
+  <!-- Roadside 3D Cyber Monolith Towers -->
+  <g opacity="0.92">
+    <!-- Left outer tower -->
+    <polygon points="18,86 64,98 64,256 18,274" fill="#0d1026" stroke="#ec4899" stroke-width="1.6"/>
+    <polygon points="64,98 84,108 84,244 64,256" fill="#080a18" stroke="#a855f7" stroke-width="1.2"/>
+    <line x1="28" y1="114" x2="54" y2="120" stroke="#22d3ee" stroke-width="2.2"/>
+    <line x1="28" y1="134" x2="54" y2="140" stroke="#ec4899" stroke-width="2.2"/>
+    <line x1="28" y1="154" x2="54" y2="160" stroke="#22d3ee" stroke-width="2.2"/>
+
+    <!-- Left mid tower -->
+    <polygon points="108,124 140,132 140,224 108,236" fill="#0f132e" stroke="#22d3ee" stroke-width="1.4"/>
+    <polygon points="140,132 154,138 154,218 140,224" fill="#090b1c" stroke="#22d3ee" stroke-width="1"/>
+
+    <!-- Right outer tower -->
+    <polygon points="622,86 576,98 576,256 622,274" fill="#0d1026" stroke="#ec4899" stroke-width="1.6"/>
+    <polygon points="576,98 556,108 556,244 576,256" fill="#080a18" stroke="#a855f7" stroke-width="1.2"/>
+    <line x1="612" y1="114" x2="586" y2="120" stroke="#22d3ee" stroke-width="2.2"/>
+    <line x1="612" y1="134" x2="586" y2="140" stroke="#ec4899" stroke-width="2.2"/>
+    <line x1="612" y1="154" x2="586" y2="160" stroke="#22d3ee" stroke-width="2.2"/>
+
+    <!-- Right mid tower -->
+    <polygon points="532,124 500,132 500,224 532,236" fill="#0f132e" stroke="#22d3ee" stroke-width="1.4"/>
+    <polygon points="500,132 486,138 486,218 500,224" fill="#090b1c" stroke="#22d3ee" stroke-width="1"/>
+  </g>
+
+  <!-- 3-Lane Perspective Neon Highway -->
+  <polygon points="282,188 358,188 576,360 64,360" fill="url(#deck)"/>
+
+  <!-- Horizontal Perspective Grid Sleepers -->
+  <g stroke="#ec4899" stroke-opacity="0.34" stroke-width="1.3">
+    <line x1="270" y1="198" x2="370" y2="198"/>
+    <line x1="252" y1="212" x2="388" y2="212"/>
+    <line x1="227" y1="231" x2="413" y2="231"/>
+    <line x1="194" y1="257" x2="446" y2="257"/>
+    <line x1="150" y1="292" x2="490" y2="292"/>
+    <line x1="94" y1="336" x2="546" y2="336"/>
+  </g>
+
+  <!-- Glowing Outer & Inner Lane Rails -->
+  <line x1="282" y1="188" x2="64" y2="360" stroke="#ec4899" stroke-width="4"/>
+  <line x1="358" y1="188" x2="576" y2="360" stroke="#ec4899" stroke-width="4"/>
+  <line x1="307" y1="188" x2="234" y2="360" stroke="#22d3ee" stroke-width="2.6" stroke-opacity="0.9"/>
+  <line x1="333" y1="188" x2="406" y2="360" stroke="#22d3ee" stroke-width="2.6" stroke-opacity="0.9"/>
+  <line x1="0" y1="188" x2="640" y2="188" stroke="#f472b6" stroke-width="2" opacity="0.85"/>
+
+  <!-- Right-Lane Laser Barrier Obstacle -->
+  <g transform="translate(0,0)">
+    <polygon points="366,226 374,226 378,266 368,266" fill="#334155" stroke="#f43f5e" stroke-width="1.5"/>
+    <polygon points="424,226 432,226 440,266 430,266" fill="#334155" stroke="#f43f5e" stroke-width="1.5"/>
+    <polygon points="373,233 426,233 428,246 375,246" fill="#f43f5e" fill-opacity="0.72" stroke="#fda4af" stroke-width="1.4"/>
+  </g>
+
+  <!-- Center-Lane Floating 3D Octahedron Crystal -->
+  <g transform="translate(320, 232)">
+    <ellipse cx="0" cy="24" rx="14" ry="4" fill="#22d3ee" opacity="0.3"/>
+    <polygon points="0,-18 14,0 0,18 -14,0" fill="url(#crystal)" stroke="#ecfeff" stroke-width="1.5"/>
+    <polyline points="0,-18 4,0 0,18" fill="none" stroke="#ecfeff" stroke-width="1.2" opacity="0.85"/>
+    <line x1="-14" y1="0" x2="14" y2="0" stroke="#ecfeff" stroke-width="1" opacity="0.75"/>
+  </g>
+
+  <!-- Foreground Sleek 3D Hover-Runner Craft (Banking Slightly Right) -->
+  <g transform="translate(274, 294) rotate(-5)">
+    <!-- Under-craft neon hover shadow/glow -->
+    <ellipse cx="0" cy="28" rx="64" ry="13" fill="#22d3ee" opacity="0.28"/>
+    <ellipse cx="0" cy="28" rx="38" ry="8" fill="#ec4899" opacity="0.38"/>
+
+    <!-- Left & Right Swept Delta Wings -->
+    <polygon points="-14,-6 -76,16 -58,24 -12,12" fill="url(#wingPink)" stroke="#fbcfe8" stroke-width="1.4"/>
+    <polygon points="14,-6 76,16 58,24 12,12" fill="url(#wingPink)" stroke="#fbcfe8" stroke-width="1.4"/>
+
+    <!-- Wingtip Vertical Stabilizer Fins -->
+    <polygon points="-76,16 -68,-6 -56,18" fill="#0f172a" stroke="#22d3ee" stroke-width="1.6"/>
+    <polygon points="76,16 68,-6 56,18" fill="#0f172a" stroke="#22d3ee" stroke-width="1.6"/>
+
+    <!-- Central 3D Fuselage & Canopy -->
+    <polygon points="0,-32 -22,12 0,20 22,12" fill="url(#hull)" stroke="#94a3b8" stroke-width="1.4"/>
+    <polygon points="0,-22 -10,2 0,8 10,2" fill="#22d3ee" fill-opacity="0.88" stroke="#ecfeff" stroke-width="1.2"/>
+
+    <!-- Twin Ion Thruster Pods & Exhaust Plumes -->
+    <rect x="-24" y="11" width="15" height="9" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="9" y="11" width="15" height="9" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <ellipse cx="-16.5" cy="17" rx="5.5" ry="3.5" fill="#ecfeff"/>
+    <ellipse cx="16.5" cy="17" rx="5.5" ry="3.5" fill="#ecfeff"/>
+    <polygon points="-22,19 -11,19 -16.5,46" fill="#22d3ee" opacity="0.78"/>
+    <polygon points="11,19 22,19 16.5,46" fill="#22d3ee" opacity="0.78"/>
+  </g>
+
+  <!-- Speed Lines -->
+  <g stroke="#22d3ee" stroke-linecap="round" opacity="0.55">
+    <line x1="94" y1="274" x2="34" y2="326" stroke-width="2.2"/>
+    <line x1="546" y1="274" x2="606" y2="326" stroke-width="2.2"/>
+    <line x1="126" y1="242" x2="88" y2="270" stroke-width="1.5" stroke="#ec4899"/>
+    <line x1="514" y1="242" x2="552" y2="270" stroke-width="1.5" stroke="#ec4899"/>
+  </g>
+</svg>

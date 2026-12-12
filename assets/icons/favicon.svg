@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="nx-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1022"/>
+      <stop offset="100%" stop-color="#171336"/>
+    </linearGradient>
+    <linearGradient id="nx-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#nx-bg)" stroke="url(#nx-edge)" stroke-width="3.5"/>
+  <polygon points="32,11 50,21.5 50,42.5 32,53 14,42.5 14,21.5" fill="none" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M21 43V21l15 16V21" fill="none" stroke="url(#nx-edge)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="39,27 47,32 39,37" fill="#22d3ee"/>
+</svg>

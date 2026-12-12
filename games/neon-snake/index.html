@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Neon Snake — Nexus Arcade</title>
+  <style>
+    :root {
+      --bg-deep: #040711;
+      --bg-panel: rgba(10, 18, 36, 0.86);
+      --border-glow: rgba(0, 245, 212, 0.32);
+      --accent: #00f5d4;
+      --accent-blue: #38bdf8;
+      --accent-rose: #f43f5e;
+      --accent-gold: #facc15;
+      --accent-purple: #a855f7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --target-size: 32px;
+    }
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #0b162c 0%, #040711 75%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding:
+        max(8px, env(safe-area-inset-top, 0px))
+        max(10px, env(safe-area-inset-right, 0px))
+        max(8px, env(safe-area-inset-bottom, 0px))
+        max(10px, env(safe-area-inset-left, 0px));
+      gap: 8px;
+    }
+
+    /* Sleek Top HUD */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+      max-width: 880px;
+      padding: 6px 12px;
+      background: rgba(9, 16, 32, 0.82);
+      border: 1px solid rgba(0, 245, 212, 0.24);
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      flex-shrink: 0;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 2vw, 18px);
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .stat-block {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: clamp(14px, 2.2vw, 19px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .stat-value.accent {
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(0, 245, 212, 0.45);
+    }
+
+    .stat-value.gold {
+      color: var(--accent-gold);
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+    }
+
+    .combo-meter {
+      width: 48px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 2px;
+      margin-top: 3px;
+      overflow: hidden;
+    }
+
+    .combo-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #facc15, #fb7185);
+      transition: width 0.08s linear;
+    }
+
+    .mode-pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+    }
+    .mode-pill.portal {
+      border-color: rgba(168, 85, 247, 0.55);
+      background: rgba(168, 85, 247, 0.16);
+      color: #e9d5ff;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--target-size);
+      min-height: var(--target-size);
+      padding: 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover {
+      border-color: var(--accent);
+      background: rgba(0, 245, 212, 0.12);
+    }
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 245, 212, 0.15);
+    }
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Stage Container */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-frame {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      box-shadow:
+        0 0 0 1px rgba(0, 245, 212, 0.25),
+        0 16px 48px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(0, 245, 212, 0.08);
+      overflow: hidden;
+      background: #050914;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(4, 7, 17, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+      transition: opacity 0.2s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 410px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(13, 23, 46, 0.96), rgba(7, 12, 26, 0.97));
+      border: 1px solid rgba(0, 245, 212, 0.36);
+      border-radius: 18px;
+      padding: clamp(16px, 3vw, 24px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(0, 245, 212, 0.11);
+      border: 1px solid rgba(0, 245, 212, 0.3);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .card h1, .card h2 {
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-wrap: balance;
+      background: linear-gradient(95deg, #ffffff 10%, #00f5d4 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .card p.subtitle {
+      font-size: clamp(12px, 1.9vw, 13.5px);
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    /* Mode Selector Toggle */
+    .mode-selector {
+      background: rgba(4, 8, 19, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .mode-selector-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: var(--target-size);
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .mode-tab:hover {
+      color: var(--text-main);
+      border-color: rgba(0, 245, 212, 0.4);
+    }
+    .mode-tab.selected {
+      background: linear-gradient(145deg, rgba(0, 245, 212, 0.18), rgba(56, 189, 248, 0.12));
+      border-color: var(--accent);
+      color: var(--text-main);
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.18);
+    }
+    .mode-tab[data-mode="portal"].selected {
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.15));
+      border-color: #c084fc;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.25);
+    }
+
+    .mode-tab-title {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .mode-tab-title svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+    }
+    .mode-tab-desc {
+      font-size: 10.5px;
+      opacity: 0.82;
+    }
+
+    .legend-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-apple {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fb7185;
+      box-shadow: 0 0 8px #f43f5e;
+    }
+    .dot-gold {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 8px #facc15;
+    }
+
+    /* Stats Grid on Game Over */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .summary-box {
+      background: rgba(6, 11, 25, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .summary-box .k {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .summary-box .v {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-box .v.highlight {
+      color: var(--accent);
+    }
+
+    .new-record-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #090d16;
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .new-record-pill.hidden {
+      display: none;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 20px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(95deg, #00f5d4, #0ea5e9);
+      color: #04101c;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 245, 212, 0.32);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .primary-btn:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 10px 28px rgba(0, 245, 212, 0.46);
+    }
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 40px;
+      margin-top: 8px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .secondary-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .controls-hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Compact Optional On-Screen Touch D-Pad */
+    .touch-dpad {
+      display: none;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+    .touch-dpad.visible {
+      display: grid;
+    }
+
+    .dpad-btn {
+      width: 52px;
+      height: 46px;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 245, 212, 0.32);
+      background: rgba(11, 20, 40, 0.88);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: background 0.08s, transform 0.08s;
+    }
+    .dpad-btn:active, .dpad-btn.pressed {
+      background: rgba(0, 245, 212, 0.26);
+      transform: scale(0.93);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.45);
+    }
+    .dpad-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    @media (max-height: 520px) {
+      .hud-bar { padding: 4px 10px; }
+      .touch-dpad {
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(2, 38px);
+        gap: 4px;
+      }
+      .dpad-btn { width: 44px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar" aria-label="Game status bar">
+      <div class="hud-stats">
+        <div class="stat-block">
+          <span class="stat-label">Score</span>
+          <span class="stat-value accent" id="hudScore">0</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">Best</span>
+          <span class="stat-value" id="hudBest">0</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">Combo</span>
+          <span class="stat-value gold" id="hudCombo">x1</span>
+          <div class="combo-meter" aria-hidden="true">
+            <div class="combo-fill" id="comboFill"></div>
+          </div>
+        </div>
+        <div class="stat-block">
+          <span class="stat-label">Speed</span>
+          <span class="stat-value" id="hudSpeed">1.0x</span>
+        </div>
+        <span class="mode-pill" id="hudModePill">Classic</span>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="icon-btn" id="btnToggleDpad" aria-label="Toggle on-screen touch arrows" title="Toggle Touch Arrows">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l3 3H9l3-3zM12 21l-3-3h6l-3 3zM3 12l3-3v6l-3-3zM21 12l-3 3V9l3 3z"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnPause" aria-label="Pause game (P)" title="Pause (P)">
+          <svg id="iconPause" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1"/>
+            <rect x="14" y="5" width="4" height="14" rx="1"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnMute" aria-label="Toggle sound (M)" title="Mute (M)">
+          <svg id="iconMute" viewBox="0 0 24 24" aria-hidden="true"></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap" id="stageWrap">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="gameCanvas" width="768" height="576" aria-label="Neon Snake arena"></canvas>
+
+        <!-- Start Screen Overlay -->
+        <div class="overlay" id="startOverlay">
+          <div class="card">
+            <span class="badge-tag">Cyber Grid Arcade</span>
+            <h1>NEON SNAKE</h1>
+            <p class="subtitle">Devour pulsing energy apples and race for timed golden bonus orbs to multiply your score.</p>
+
+            <div class="mode-selector" role="group" aria-label="Wall mode selection">
+              <div class="mode-selector-label">Arena Wall Mode</div>
+              <div class="mode-tabs">
+                <button type="button" class="mode-tab selected" data-mode="classic">
+                  <span class="mode-tab-title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                    Classic Walls
+                  </span>
+                  <span class="mode-tab-desc">Solid high-voltage perimeter</span>
+                </button>
+                <button type="button" class="mode-tab" data-mode="portal">
+                  <span class="mode-tab-title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M15 7l5 5-5 5M9 17l-5-5 5-5"/></svg>
+                    Portal Walls
+                  </span>
+                  <span class="mode-tab-desc">Wrap seamlessly across edges</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="legend-row">
+              <span class="legend-item"><span class="dot-apple"></span>Energy Apple +10</span>
+              <span class="legend-item"><span class="dot-gold"></span>Golden Orb +50 &amp; Combo</span>
+            </div>
+
+            <button type="button" class="primary-btn" id="btnStart">
+              <span>Initialize Run</span>
+            </button>
+            <div class="controls-hint">WASD / Arrows or Swipe &bull; Space / Enter to Start</div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="card">
+            <span class="badge-tag">System Halted</span>
+            <h2>PAUSED</h2>
+            <p class="subtitle">Grid simulation suspended. Ready when you are.</p>
+            <button type="button" class="primary-btn" id="btnResume">Resume Run</button>
+            <button type="button" class="secondary-btn" id="btnPauseRestart">Restart Run</button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="card">
+            <div class="new-record-pill hidden" id="newRecordBadge">New High Score</div>
+            <h2 id="overTitle">CIRCUIT OVERLOAD</h2>
+            <p class="subtitle" id="overReason">Collision detected on the cyber grid.</p>
+
+            <div class="summary-grid">
+              <div class="summary-box">
+                <div class="k">Final Score</div>
+                <div class="v highlight" id="overScore">0</div>
+              </div>
+              <div class="summary-box">
+                <div class="k">High Score</div>
+                <div class="v" id="overBest">0</div>
+              </div>
+              <div class="summary-box">
+                <div class="k">Orbs Devoured</div>
+                <div class="v" id="overApples">0</div>
+              </div>
+              <div class="summary-box">
+                <div class="k">Peak Combo</div>
+                <div class="v" id="overCombo">x1</div>
+              </div>
+            </div>
+
+            <div class="mode-selector" role="group" aria-label="Switch wall mode for next run">
+              <div class="mode-selector-label">Next Run Wall Mode</div>
+              <div class="mode-tabs">
+                <button type="button" class="mode-tab selected" data-mode="classic">
+                  <span class="mode-tab-title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                    Classic Walls
+                  </span>
+                  <span class="mode-tab-desc">Solid perimeter</span>
+                </button>
+                <button type="button" class="mode-tab" data-mode="portal">
+                  <span class="mode-tab-title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M15 7l5 5-5 5M9 17l-5-5 5-5"/></svg>
+                    Portal Walls
+                  </span>
+                  <span class="mode-tab-desc">Wrap-around edges</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="btnPlayAgain">Play Again</button>
+            <div class="controls-hint">Press Space or Enter to Launch</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Compact Optional Touch D-Pad -->
+    <nav class="touch-dpad" id="touchDpad" aria-label="Directional controls">
+      <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Steer Up">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+      <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Steer Left">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Steer Down">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Steer Right">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { HubBridge } from '../sdk/hub-bridge.js';
+
+    // Logical Arena Grid
+    const COLS = 24;
+    const ROWS = 18;
+    const CELL = 32;
+    const LOGICAL_W = COLS * CELL; // 768
+    const LOGICAL_H = ROWS * CELL; // 576
+
+    const BASE_TICK_MS = 132;
+    const MIN_TICK_MS = 64;
+    const COMBO_WINDOW_S = 5.2;
+    const GOLDEN_DURATION_S = 8.5;
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const stageWrap = document.getElementById('stageWrap');
+    const canvasFrame = document.getElementById('canvasFrame');
+
+    const hudScore = document.getElementById('hudScore');
+    const hudBest = document.getElementById('hudBest');
+    const hudCombo = document.getElementById('hudCombo');
+    const comboFill = document.getElementById('comboFill');
+    const hudSpeed = document.getElementById('hudSpeed');
+    const hudModePill = document.getElementById('hudModePill');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    const newRecordBadge = document.getElementById('newRecordBadge');
+    const overReason = document.getElementById('overReason');
+    const overScore = document.getElementById('overScore');
+    const overBest = document.getElementById('overBest');
+    const overApples = document.getElementById('overApples');
+    const overCombo = document.getElementById('overCombo');
+
+    const btnStart = document.getElementById('btnStart');
+    const btnResume = document.getElementById('btnResume');
+    const btnPauseRestart = document.getElementById('btnPauseRestart');
+    const btnPlayAgain = document.getElementById('btnPlayAgain');
+    const btnPause = document.getElementById('btnPause');
+    const btnMute = document.getElementById('btnMute');
+    const iconMute = document.getElementById('iconMute');
+    const btnToggleDpad = document.getElementById('btnToggleDpad');
+    const touchDpad = document.getElementById('touchDpad');
+
+    // Game State
+    let state = 'start'; // 'start' | 'playing' | 'paused' | 'gameover'
+    let wallMode = 'classic'; // 'classic' | 'portal'
+    let score = 0;
+    let orbsEaten = 0;
+    let applesSinceGold = 0;
+    let goldSpawnCooldown = 12;
+    let combo = 1;
+    let maxCombo = 1;
+    let comboTimer = 0;
+
+    let snake = [];
+    let prevSnake = [];
+    let dir = { x: 1, y: 0 };
+    let turnQueue = []; // Max 2 queued turns to prevent 180 self-collisions
+    let pendingGrowth = 0;
+
+    let apple = { x: 16, y: 9, pulse: 0 };
+    let goldenOrb = null; // { x, y, timeLeft, maxTime }
+
+    let particles = [];
+    let floatTexts = [];
+    let portalRipples = [];
+
+    let tickIntervalMs = BASE_TICK_MS;
+    let tickAccumMs = 0;
+    let shakeTime = 0;
+    let shakeMag = 0;
+    let hitFlash = 0;
+    let gameOverLockUntil = 0;
+    let bgTime = 0;
+
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let cssWidth = LOGICAL_W;
+    let cssHeight = LOGICAL_H;
+
+    // HubBridge Initialization
+    const hub = new HubBridge({
+      gameId: 'neon-snake',
+      onRestart: () => {
+        startGame();
+      },
+      onPauseChange: (paused) => {
+        if (state === 'playing' && paused) {
+          setPaused(true);
+        } else if (state === 'paused' && !paused) {
+          setPaused(false);
+        }
+      },
+      onMuteChange: (muted) => {
+        renderMuteIcon(muted);
+      }
+    });
+
+    hudBest.textContent = hub.highScore.toLocaleString();
+    renderMuteIcon(hub.muted);
+
+    // Auto-enable compact touch D-pad on coarse pointers / mobile portrait
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
+    let dpadVisible = isCoarsePointer;
+    function syncDpadVisibility() {
+      touchDpad.classList.toggle('visible', dpadVisible);
+      btnToggleDpad.classList.toggle('active', dpadVisible);
+      requestAnimationFrame(resizeStage);
+    }
+    btnToggleDpad.addEventListener('click', () => {
+      hub.sfx.click();
+      dpadVisible = !dpadVisible;
+      syncDpadVisibility();
+    });
+
+    function renderMuteIcon(muted) {
+      if (muted) {
+        iconMute.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      } else {
+        iconMute.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+      }
+      btnMute.classList.toggle('active', !muted);
+    }
+
+    // Mode Selection Sync across Start & Game Over cards
+    function setWallMode(mode) {
+      wallMode = mode === 'portal' ? 'portal' : 'classic';
+      document.querySelectorAll('.mode-tab').forEach((btn) => {
+        btn.classList.toggle('selected', btn.dataset.mode === wallMode);
+      });
+      hudModePill.textContent = wallMode === 'portal' ? 'Portals' : 'Classic';
+      hudModePill.classList.toggle('portal', wallMode === 'portal');
+    }
+
+    document.querySelectorAll('.mode-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hub.sfx.click();
+        setWallMode(btn.dataset.mode);
+      });
+    });
+
+    // Responsive Crisp Sizing
+    function resizeStage() {
+      const rect = stageWrap.getBoundingClientRect();
+      const availW = Math.max(200, rect.width - 4);
+      const availH = Math.max(160, rect.height - 4);
+      const aspect = LOGICAL_W / LOGICAL_H;
+
+      let targetW = availW;
+      let targetH = targetW / aspect;
+      if (targetH > availH) {
+        targetH = availH;
+        targetW = targetH * aspect;
+      }
+
+      cssWidth = Math.floor(targetW);
+      cssHeight = Math.floor(targetH);
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      canvasFrame.style.width = `${cssWidth}px`;
+      canvasFrame.style.height = `${cssHeight}px`;
+      canvas.style.width = `${cssWidth}px`;
+      canvas.style.height = `${cssHeight}px`;
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+    }
+
+    const ro = new ResizeObserver(() => resizeStage());
+    ro.observe(stageWrap);
+    window.addEventListener('resize', resizeStage);
+    syncDpadVisibility();
+
+    // Initialize attract/preview snake for Start Screen background
+    function initSnakeEntities() {
+      const startX = 8;
+      const startY = Math.floor(ROWS / 2);
+      snake = [
+        { x: startX, y: startY },
+        { x: startX - 1, y: startY },
+        { x: startX - 2, y: startY },
+        { x: startX - 3, y: startY }
+      ];
+      prevSnake = snake.map((s) => ({ ...s }));
+      dir = { x: 1, y: 0 };
+      turnQueue = [];
+      pendingGrowth = 0;
+      goldenOrb = null;
+      particles = [];
+      floatTexts = [];
+      portalRipples = [];
+      spawnApple();
+    }
+
+    function isCellOccupied(gx, gy) {
+      for (let i = 0; i < snake.length; i++) {
+        if (snake[i].x === gx && snake[i].y === gy) return true;
+      }
+      if (apple && apple.x === gx && apple.y === gy) return true;
+      if (goldenOrb && goldenOrb.x === gx && goldenOrb.y === gy) return true;
+      return false;
+    }
+
+    function findFreeCell() {
+      const free = [];
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (!isCellOccupied(x, y)) {
+            free.push({ x, y });
+          }
+        }
+      }
+      if (free.length === 0) return null;
+      return free[Math.floor(Math.random() * free.length)];
+    }
+
+    function spawnApple() {
+      apple = null;
+      const spot = findFreeCell();
+      if (spot) {
+        apple = { x: spot.x, y: spot.y, pulse: 0 };
+      }
+    }
+
+    function spawnGoldenOrb() {
+      if (goldenOrb) return;
+      const spot = findFreeCell();
+      if (spot) {
+        goldenOrb = {
+          x: spot.x,
+          y: spot.y,
+          timeLeft: GOLDEN_DURATION_S,
+          maxTime: GOLDEN_DURATION_S
+        };
+        // Subtle chime announcing golden bonus orb
+        hub.sfx.tone({ freq: 740, endFreq: 1120, duration: 0.14, type: 'sine', volume: 0.09 });
+      }
+    }
+
+    function computeTickInterval() {
+      // Smoothly ramp speed as snake grows
+      const extraSegments = Math.max(0, snake.length - 4);
+      const speedReduction = Math.min(BASE_TICK_MS - MIN_TICK_MS, extraSegments * 1.9);
+      return BASE_TICK_MS - speedReduction;
+    }
+
+    function updateHud() {
+      hudScore.textContent = score.toLocaleString();
+      hudBest.textContent = hub.highScore.toLocaleString();
+      hudCombo.textContent = `x${combo}`;
+      const speedRatio = BASE_TICK_MS / tickIntervalMs;
+      hudSpeed.textContent = `${speedRatio.toFixed(1)}x`;
+      const pct = combo > 1 ? Math.max(0, Math.min(100, (comboTimer / COMBO_WINDOW_S) * 100)) : 0;
+      comboFill.style.width = `${pct}%`;
+    }
+
+    function startGame() {
+      score = 0;
+      orbsEaten = 0;
+      applesSinceGold = 0;
+      goldSpawnCooldown = 11;
+      combo = 1;
+      maxCombo = 1;
+      comboTimer = 0;
+      tickIntervalMs = BASE_TICK_MS;
+      tickAccumMs = 0;
+      shakeTime = 0;
+      hitFlash = 0;
+
+      initSnakeEntities();
+      state = 'playing';
+      hub.paused = false;
+
+      startOverlay.classList.add('hidden');
+      pauseOverlay.classList.add('hidden');
+      gameOverOverlay.classList.add('hidden');
+
+      hub.reportScore(0);
+      updateHud();
+      hub.sfx.click();
+    }
+
+    function setPaused(paused) {
+      if (state !== 'playing' && state !== 'paused') return;
+      hub.paused = paused;
+      if (paused) {
+        state = 'paused';
+        pauseOverlay.classList.remove('hidden');
+      } else {
+        state = 'playing';
+        pauseOverlay.classList.add('hidden');
+      }
+    }
+
+    function triggerGameOver(reasonText) {
+      state = 'gameover';
+      gameOverLockUntil = performance.now() + 360;
+      shakeTime = 0.34;
+      shakeMag = 10;
+      hitFlash = 0.7;
+
+      const head = snake[0];
+      spawnBurst(
+        (head.x + 0.5) * CELL,
+        (head.y + 0.5) * CELL,
+        '#f43f5e',
+        '#00f5d4',
+        30
+      );
+
+      hub.sfx.hit();
+      hub.sfx.gameover();
+
+      const res = hub.reportGameOver(score, {
+        orbsEaten,
+        maxCombo,
+        mode: wallMode
+      });
+
+      overReason.textContent = reasonText;
+      overScore.textContent = res.score.toLocaleString();
+      overBest.textContent = res.highScore.toLocaleString();
+      overApples.textContent = String(orbsEaten);
+      overCombo.textContent = `x${maxCombo}`;
+      newRecordBadge.classList.toggle('hidden', !res.isNewRecord);
+      hudBest.textContent = res.highScore.toLocaleString();
+
+      gameOverOverlay.classList.remove('hidden');
+    }
+
+    // Input Queue Buffer (Max 2 queued turns)
+    function enqueueDirection(nx, ny) {
+      if (state !== 'playing') return;
+      if (turnQueue.length >= 2) return;
+
+      const lastScheduled = turnQueue.length > 0 ? turnQueue[turnQueue.length - 1] : dir;
+      // Ignore identical direction or 180-degree reversal relative to last scheduled turn
+      if (nx === lastScheduled.x && ny === lastScheduled.y) return;
+      if (nx === -lastScheduled.x && ny === -lastScheduled.y) return;
+
+      turnQueue.push({ x: nx, y: ny });
+    }
+
+    function spawnBurst(px, py, colorA, colorB, count = 18) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = 60 + Math.random() * 190;
+        particles.push({
+          x: px,
+          y: py,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 2.2 + Math.random() * 3.4,
+          life: 0.38 + Math.random() * 0.32,
+          maxLife: 0.7,
+          color: i % 2 === 0 ? colorA : colorB
+        });
+      }
+    }
+
+    function spawnFloatingText(px, py, text, color) {
+      floatTexts.push({
+        x: Math.max(54, Math.min(LOGICAL_W - 54, px)),
+        y: Math.max(36, py),
+        text,
+        color,
+        life: 0.85,
+        maxLife: 0.85
+      });
+    }
+
+    // Advance One Snake Grid Step
+    function stepSnake() {
+      prevSnake = snake.map((s) => ({ ...s }));
+
+      if (turnQueue.length > 0) {
+        dir = turnQueue.shift();
+      }
+
+      const head = snake[0];
+      let nx = head.x + dir.x;
+      let ny = head.y + dir.y;
+
+      // Wall Handling
+      if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
+        if (wallMode === 'classic') {
+          triggerGameOver('Impacted the high-voltage perimeter wall.');
+          return;
+        } else {
+          // Portal Wrap-Around
+          nx = (nx + COLS) % COLS;
+          ny = (ny + ROWS) % ROWS;
+          portalRipples.push({
+            x: (nx + 0.5) * CELL,
+            y: (ny + 0.5) * CELL,
+            life: 0.4,
+            maxLife: 0.4
+          });
+          hub.sfx.tone({ freq: 340, endFreq: 620, duration: 0.06, type: 'sine', volume: 0.06 });
+        }
+      }
+
+      const eatingApple = apple && nx === apple.x && ny === apple.y;
+      const eatingGold = goldenOrb && nx === goldenOrb.x && ny === goldenOrb.y;
+      const willGrow = pendingGrowth > 0 || eatingApple || eatingGold;
+
+      // Self-collision check (tail vacates unless snake is growing this step)
+      const checkLen = willGrow ? snake.length : snake.length - 1;
+      for (let i = 0; i < checkLen; i++) {
+        if (snake[i].x === nx && snake[i].y === ny) {
+          triggerGameOver('Crossed your own plasma trail.');
+          return;
+        }
+      }
+
+      // Move Snake
+      snake.unshift({ x: nx, y: ny });
+      if (willGrow) {
+        if (pendingGrowth > 0 && !eatingApple && !eatingGold) {
+          pendingGrowth--;
+        }
+        // Keep prevSnake aligned in length for smooth interpolation
+        prevSnake.push({ ...prevSnake[prevSnake.length - 1] });
+      } else {
+        snake.pop();
+      }
+
+      // Check Energy Apple
+      if (eatingApple) {
+        const pts = 10 * combo;
+        score += pts;
+        orbsEaten++;
+        applesSinceGold++;
+
+        if (comboTimer > 0) {
+          combo = Math.min(8, combo + 1);
+        } else {
+          combo = Math.min(8, Math.max(1, combo));
+          if (orbsEaten > 1) combo = Math.min(8, combo + 1);
+        }
+        comboTimer = COMBO_WINDOW_S;
+        maxCombo = Math.max(maxCombo, combo);
+
+        const cx = (nx + 0.5) * CELL;
+        const cy = (ny + 0.5) * CELL;
+        spawnBurst(cx, cy, '#fb7185', '#00f5d4', 18);
+        spawnFloatingText(cx, cy - 10, combo > 1 ? `+${pts} x${combo}` : `+${pts}`, '#00f5d4');
+
+        hub.sfx.pickup();
+        hub.reportScore(score);
+
+        spawnApple();
+        if (applesSinceGold >= 4 && !goldenOrb) {
+          applesSinceGold = 0;
+          spawnGoldenOrb();
+        }
+      }
+
+      // Check Timed Golden Bonus Orb
+      if (eatingGold) {
+        combo = Math.min(8, combo + 1);
+        comboTimer = COMBO_WINDOW_S + 1.2;
+        maxCombo = Math.max(maxCombo, combo);
+
+        const pts = 50 * combo;
+        score += pts;
+        orbsEaten++;
+        pendingGrowth += 1; // Extra growth bonus
+
+        const cx = (nx + 0.5) * CELL;
+        const cy = (ny + 0.5) * CELL;
+        spawnBurst(cx, cy, '#fde047', '#f97316', 28);
+        spawnFloatingText(cx, cy - 12, `GOLDEN +${pts}!`, '#fde047');
+
+        goldenOrb = null;
+        goldSpawnCooldown = 12;
+
+        hub.sfx.powerup();
+        hub.reportScore(score);
+      }
+
+      tickIntervalMs = computeTickInterval();
+      updateHud();
+    }
+
+    // Update Loop
+    function update(dt) {
+      bgTime += dt;
+
+      if (shakeTime > 0) {
+        shakeTime = Math.max(0, shakeTime - dt);
+      }
+      if (hitFlash > 0) {
+        hitFlash = Math.max(0, hitFlash - dt * 2.2);
+      }
+
+      // Update Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.92;
+        p.vy *= 0.92;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y -= 36 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+      }
+
+      for (let i = portalRipples.length - 1; i >= 0; i--) {
+        portalRipples[i].life -= dt;
+        if (portalRipples[i].life <= 0) portalRipples.splice(i, 1);
+      }
+
+      if (state !== 'playing' || hub.paused) return;
+
+      // Combo decay
+      if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) {
+          comboTimer = 0;
+          combo = 1;
+        }
+        const pct = combo > 1 ? Math.max(0, Math.min(100, (comboTimer / COMBO_WINDOW_S) * 100)) : 0;
+        comboFill.style.width = `${pct}%`;
+        hudCombo.textContent = `x${combo}`;
+      }
+
+      // Timed Golden Orb countdown & periodic spawn
+      if (goldenOrb) {
+        goldenOrb.timeLeft -= dt;
+        if (goldenOrb.timeLeft <= 0) {
+          goldenOrb = null;
+          goldSpawnCooldown = 11;
+        }
+      } else {
+        goldSpawnCooldown -= dt;
+        if (goldSpawnCooldown <= 0) {
+          goldSpawnCooldown = 13;
+          spawnGoldenOrb();
+        }
+      }
+
+      // Step movement accumulator
+      tickAccumMs += dt * 1000;
+      while (tickAccumMs >= tickIntervalMs && state === 'playing') {
+        tickAccumMs -= tickIntervalMs;
+        stepSnake();
+      }
+    }
+
+    // Smooth Grid-to-Pixel Interpolation (portal-aware)
+    function getInterpolatedSegment(index, alpha) {
+      const curr = snake[index];
+      const prev = prevSnake[index] || curr;
+      let dx = curr.x - prev.x;
+      let dy = curr.y - prev.y;
+      let wrapped = false;
+
+      if (Math.abs(dx) > 1) {
+        dx = dx > 0 ? -1 : 1;
+        wrapped = true;
+      }
+      if (Math.abs(dy) > 1) {
+        dy = dy > 0 ? -1 : 1;
+        wrapped = true;
+      }
+
+      const gx = ((prev.x + dx * alpha) % COLS + COLS) % COLS;
+      const gy = ((prev.y + dy * alpha) % ROWS + ROWS) % ROWS;
+      return {
+        px: (gx + 0.5) * CELL,
+        py: (gy + 0.5) * CELL,
+        wrapped
+      };
+    }
+
+    function drawArenaGrid() {
+      // Deep Cyber Background
+      const bgGrad = ctx.createRadialGradient(
+        LOGICAL_W * 0.5, LOGICAL_H * 0.5, 40,
+        LOGICAL_W * 0.5, LOGICAL_H * 0.5, LOGICAL_W * 0.72
+      );
+      bgGrad.addColorStop(0, '#091428');
+      bgGrad.addColorStop(1, '#040812');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // Cyber Grid Lines
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(30, 64, 110, 0.28)';
+      ctx.beginPath();
+      for (let x = 1; x < COLS; x++) {
+        const px = x * CELL;
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, LOGICAL_H);
+      }
+      for (let y = 1; y < ROWS; y++) {
+        const py = y * CELL;
+        ctx.moveTo(0, py);
+        ctx.lineTo(LOGICAL_W, py);
+      }
+      ctx.stroke();
+
+      // Subtle glowing intersection nodes
+      ctx.fillStyle = 'rgba(0, 245, 212, 0.16)';
+      for (let y = 2; y < ROWS; y += 2) {
+        for (let x = 2; x < COLS; x += 2) {
+          ctx.fillRect(x * CELL - 1, y * CELL - 1, 2, 2);
+        }
+      }
+
+      // Arena Wall Mode Border Visual
+      ctx.save();
+      if (wallMode === 'portal') {
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.75)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([16, 12]);
+        ctx.lineDashOffset = -bgTime * 42;
+        ctx.strokeRect(2, 2, LOGICAL_W - 4, LOGICAL_H - 4);
+      } else {
+        const pulse = 0.55 + 0.2 * Math.sin(bgTime * 3.5);
+        ctx.strokeStyle = `rgba(0, 245, 212, ${pulse})`;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, LOGICAL_W - 4, LOGICAL_H - 4);
+
+        // Corner Hazard Accents
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 3;
+        const c = 18;
+        ctx.beginPath();
+        ctx.moveTo(3, c); ctx.lineTo(3, 3); ctx.lineTo(c, 3);
+        ctx.moveTo(LOGICAL_W - c, 3); ctx.lineTo(LOGICAL_W - 3, 3); ctx.lineTo(LOGICAL_W - 3, c);
+        ctx.moveTo(3, LOGICAL_H - c); ctx.lineTo(3, LOGICAL_H - 3); ctx.lineTo(c, LOGICAL_H - 3);
+        ctx.moveTo(LOGICAL_W - c, LOGICAL_H - 3); ctx.lineTo(LOGICAL_W - 3, LOGICAL_H - 3); ctx.lineTo(LOGICAL_W - 3, LOGICAL_H - c);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawOrbs() {
+      // Pulsing Energy Apple
+      if (apple) {
+        const cx = (apple.x + 0.5) * CELL;
+        const cy = (apple.y + 0.5) * CELL;
+        const pulse = 1 + 0.11 * Math.sin(bgTime * 6.5);
+        const r = 10.5 * pulse;
+
+        ctx.save();
+        // Outer aura
+        const aura = ctx.createRadialGradient(cx, cy, 2, cx, cy, 24);
+        aura.addColorStop(0, 'rgba(244, 63, 94, 0.55)');
+        aura.addColorStop(1, 'rgba(244, 63, 94, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rotating dashed ring
+        ctx.translate(cx, cy);
+        ctx.rotate(bgTime * 1.8);
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 14.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.rotate(-bgTime * 1.8);
+
+        // Apple Core
+        const coreGrad = ctx.createRadialGradient(-3, -3, 1.5, 0, 0, r);
+        coreGrad.addColorStop(0, '#ffe4e6');
+        coreGrad.addColorStop(0.4, '#fb7185');
+        coreGrad.addColorStop(1, '#e11d48');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cyber Leaf Accent
+        ctx.fillStyle = '#00f5d4';
+        ctx.beginPath();
+        ctx.ellipse(3.5, -r - 1.5, 4.5, 2.1, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Timed Golden Bonus Orb
+      if (goldenOrb) {
+        const cx = (goldenOrb.x + 0.5) * CELL;
+        const cy = (goldenOrb.y + 0.5) * CELL;
+        const ratio = Math.max(0, goldenOrb.timeLeft / goldenOrb.maxTime);
+        const blink = goldenOrb.timeLeft < 2.2 ? (Math.sin(bgTime * 22) > -0.3 ? 1 : 0.35) : 1;
+        const pulse = 1 + 0.13 * Math.sin(bgTime * 9);
+
+        ctx.save();
+        ctx.globalAlpha = blink;
+
+        // Golden Halo
+        const gAura = ctx.createRadialGradient(cx, cy, 3, cx, cy, 28);
+        gAura.addColorStop(0, 'rgba(250, 204, 21, 0.65)');
+        gAura.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = gAura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Countdown Progress Arc
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 15.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fde047';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 15.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.stroke();
+
+        // Golden Core
+        const orbGrad = ctx.createRadialGradient(cx - 3, cy - 3, 1, cx, cy, 11 * pulse);
+        orbGrad.addColorStop(0, '#fefce8');
+        orbGrad.addColorStop(0.45, '#facc15');
+        orbGrad.addColorStop(1, '#d97706');
+        ctx.fillStyle = orbGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vector 4-point Star Emblem inside Golden Orb
+        ctx.fillStyle = '#ffffff';
+        ctx.translate(cx, cy);
+        ctx.rotate(bgTime * 2.4);
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const rad = i % 2 === 0 ? 6.5 : 2.4;
+          const ang = (i * Math.PI) / 4;
+          if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function lerpColor(t) {
+      // Smooth gradient from #00f5d4 (head) -> #0ea5e9 (mid) -> #a855f7 (tail)
+      let r, g, b;
+      if (t < 0.5) {
+        const k = t * 2;
+        r = Math.round(0 + (14 - 0) * k);
+        g = Math.round(245 + (165 - 245) * k);
+        b = Math.round(212 + (233 - 212) * k);
+      } else {
+        const k = (t - 0.5) * 2;
+        r = Math.round(14 + (168 - 14) * k);
+        g = Math.round(165 + (85 - 165) * k);
+        b = Math.round(233 + (247 - 233) * k);
+      }
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function drawSnake() {
+      if (snake.length === 0) return;
+      const alpha = state === 'playing' ? Math.max(0, Math.min(1, tickAccumMs / tickIntervalMs)) : 1;
+      const pts = snake.map((_, idx) => getInterpolatedSegment(idx, alpha));
+
+      // Draw glowing tail-to-head capsules so head layers cleanly on top
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const p = pts[i];
+        const t = pts.length > 1 ? i / (pts.length - 1) : 0;
+        const radius = i === 0 ? 13.5 : Math.max(7.2, 12.2 - t * 4.4);
+        const color = lerpColor(t);
+
+        // Connect segment to previous segment if not separated by a portal jump
+        if (i > 0) {
+          const ahead = pts[i - 1];
+          const dist = Math.hypot(ahead.px - p.px, ahead.py - p.py);
+          if (dist < CELL * 1.8) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = radius * 1.92;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.px, p.py);
+            ctx.lineTo(ahead.px, ahead.py);
+            ctx.stroke();
+          }
+        }
+
+        // Segment Joint Circle
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle Cyber Spine Highlight
+        if (i > 0 && i % 2 === 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, radius * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw Snake Head Details & Directional Eyes
+      const headPt = pts[0];
+      const lookDir = turnQueue.length > 0 ? turnQueue[0] : dir;
+      const angle = Math.atan2(lookDir.y, lookDir.x);
+
+      ctx.save();
+      ctx.translate(headPt.px, headPt.py);
+      ctx.rotate(angle);
+
+      // Head Aura
+      const headGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, 24);
+      headGlow.addColorStop(0, 'rgba(0, 245, 212, 0.42)');
+      headGlow.addColorStop(1, 'rgba(0, 245, 212, 0)');
+      ctx.fillStyle = headGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sculpted Head Crest
+      ctx.fillStyle = '#00f5d4';
+      ctx.beginPath();
+      ctx.roundRect(-13, -12.5, 27, 25, 11);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.beginPath();
+      ctx.roundRect(-8, -7.5, 16, 15, 7);
+      ctx.fill();
+
+      // Directional Eyes
+      const eyeX = 5.5;
+      const eyeOffsetY = 6.2;
+      ctx.fillStyle = '#050b18';
+      ctx.beginPath();
+      ctx.arc(eyeX, -eyeOffsetY, 3.8, 0, Math.PI * 2);
+      ctx.arc(eyeX, eyeOffsetY, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bright Eye Pupils looking slightly forward
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(eyeX + 1.2, -eyeOffsetY, 1.6, 0, Math.PI * 2);
+      ctx.arc(eyeX + 1.2, eyeOffsetY, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      // Portal Ripples
+      for (const r of portalRipples) {
+        const k = 1 - r.life / r.maxLife;
+        ctx.save();
+        ctx.strokeStyle = `rgba(192, 132, 252, ${1 - k})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 8 + k * 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Particle Bursts
+      for (const p of particles) {
+        const alpha = Math.max(0, p.life / p.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * (0.45 + 0.55 * alpha), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Floating Score Popups
+      ctx.save();
+      ctx.font = '800 15px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      for (const ft of floatTexts) {
+        const alpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#040711';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.restore();
+
+      // Hit Flash
+      if (hitFlash > 0) {
+        ctx.fillStyle = `rgba(244, 63, 94, ${hitFlash * 0.36})`;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      }
+    }
+
+    function render() {
+      ctx.save();
+      ctx.scale((cssWidth * dpr) / LOGICAL_W, (cssHeight * dpr) / LOGICAL_H);
+
+      if (shakeTime > 0) {
+        const decay = shakeTime / 0.34;
+        const sx = (Math.random() - 0.5) * 2 * shakeMag * decay;
+        const sy = (Math.random() - 0.5) * 2 * shakeMag * decay;
+        ctx.translate(sx, sy);
+      }
+
+      drawArenaGrid();
+      drawOrbs();
+      drawSnake();
+      drawEffects();
+
+      ctx.restore();
+    }
+
+    // Main 60fps Animation Loop
+    let lastTime = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      update(dt);
+      render();
+      requestAnimationFrame(frame);
+    }
+
+    // Keyboard Controls
+    window.addEventListener('keydown', (e) => {
+      const key = e.key;
+
+      if (key === 'm' || key === 'M') {
+        hub.toggleMute();
+        return;
+      }
+
+      if (key === 'p' || key === 'P' || key === 'Escape') {
+        if (state === 'playing') setPaused(true);
+        else if (state === 'paused') setPaused(false);
+        return;
+      }
+
+      if (key === ' ' || key === 'Enter') {
+        if (state === 'start') {
+          e.preventDefault();
+          startGame();
+          return;
+        }
+        if (state === 'paused') {
+          e.preventDefault();
+          setPaused(false);
+          return;
+        }
+        if (state === 'gameover' && performance.now() >= gameOverLockUntil) {
+          e.preventDefault();
+          startGame();
+          return;
+        }
+      }
+
+      if (state === 'playing') {
+        switch (key) {
+          case 'ArrowUp':
+          case 'w':
+          case 'W':
+            enqueueDirection(0, -1);
+            break;
+          case 'ArrowDown':
+          case 's':
+          case 'S':
+            enqueueDirection(0, 1);
+            break;
+          case 'ArrowLeft':
+          case 'a':
+          case 'A':
+            enqueueDirection(-1, 0);
+            break;
+          case 'ArrowRight':
+          case 'd':
+          case 'D':
+            enqueueDirection(1, 0);
+            break;
+        }
+      }
+    });
+
+    // Touch Swipe Gestures on Canvas (Responsive Chained Swipes)
+    let swipeAnchor = null;
+    const SWIPE_THRESHOLD = 22;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state !== 'playing') return;
+      swipeAnchor = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!swipeAnchor || e.pointerId !== swipeAnchor.id || state !== 'playing') return;
+      const dx = e.clientX - swipeAnchor.x;
+      const dy = e.clientY - swipeAnchor.y;
+      if (Math.hypot(dx, dy) >= SWIPE_THRESHOLD) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+          enqueueDirection(dx > 0 ? 1 : -1, 0);
+        } else {
+          enqueueDirection(0, dy > 0 ? 1 : -1);
+        }
+        // Reset anchor so continuous finger drags can execute multi-turn corners smoothly
+        swipeAnchor = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (swipeAnchor && e.pointerId === swipeAnchor.id) {
+        swipeAnchor = null;
+      }
+    });
+
+    // On-Screen Touch D-Pad Buttons
+    const DIR_MAP = {
+      up: [0, -1],
+      down: [0, 1],
+      left: [-1, 0],
+      right: [1, 0]
+    };
+
+    document.querySelectorAll('.dpad-btn').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const vec = DIR_MAP[btn.dataset.dir];
+        if (!vec) return;
+        btn.classList.add('pressed');
+        if (state === 'playing') {
+          enqueueDirection(vec[0], vec[1]);
+        }
+      });
+      const clearPress = () => btn.classList.remove('pressed');
+      btn.addEventListener('pointerup', clearPress);
+      btn.addEventListener('pointercancel', clearPress);
+      btn.addEventListener('pointerleave', clearPress);
+    });
+
+    // UI Overlay & HUD Button Bindings
+    btnStart.addEventListener('click', () => startGame());
+    btnResume.addEventListener('click', () => {
+      hub.sfx.click();
+      setPaused(false);
+    });
+    btnPauseRestart.addEventListener('click', () => startGame());
+    btnPlayAgain.addEventListener('click', () => {
+      if (performance.now() >= gameOverLockUntil) {
+        startGame();
+      }
+    });
+
+    btnPause.addEventListener('click', () => {
+      hub.sfx.click();
+      if (state === 'playing') setPaused(true);
+      else if (state === 'paused') setPaused(false);
+    });
+
+    btnMute.addEventListener('click', () => {
+      hub.toggleMute();
+      if (!hub.muted) hub.sfx.click();
+    });
+
+    // Boot Initial Scene
+    initSnakeEntities();
+    setWallMode('classic');
+    updateHud();
+    resizeStage();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

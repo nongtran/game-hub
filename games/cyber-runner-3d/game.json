@@ -1,0 +1,27 @@
+{
+  "order": 4,
+  "id": "cyber-runner-3d",
+  "title": "Cyber Runner 3D",
+  "tagline": "Blaze down a synthwave 3D neon highway at breakneck velocity",
+  "description": "Pilot a sleek 3D hover-interceptor down an endless three-lane synthwave grid. Bank smoothly between lanes, vault low plasma barriers, duck beneath overhead laser gates, collect spinning energy crystals, and deploy holo-shields as speed escalates.",
+  "category": "3D",
+  "tags": [
+    "3d",
+    "webgl",
+    "runner",
+    "synthwave",
+    "reflex"
+  ],
+  "difficulty": "Medium",
+  "featured": true,
+  "accentColor": "#ec4899",
+  "controls": [
+    "A / D or Left / Right: Switch Lanes",
+    "W / Up / Space: Jump",
+    "S / Down: Slide / Duck",
+    "Swipe or On-Screen Touch Pad"
+  ],
+  "entry": "./games/cyber-runner-3d/index.html",
+  "thumbnail": "./games/cyber-runner-3d/thumb.svg",
+  "version": "1.0.0"
+}

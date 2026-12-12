@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070a12"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1c140d"/>
+    </linearGradient>
+    <radialGradient id="amberGlow" cx="65%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#ea580c" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="t2048" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="t1024" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="t512" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="t128" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+    <linearGradient id="t64" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="t32" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+    <linearGradient id="t16" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="t4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#amberGlow)"/>
+
+  <!-- Subtle background circuit grid -->
+  <g stroke="#f59e0b" stroke-opacity="0.07" stroke-width="1">
+    <line x1="0" y1="60" x2="640" y2="60"/>
+    <line x1="0" y1="120" x2="640" y2="120"/>
+    <line x1="0" y1="180" x2="640" y2="180"/>
+    <line x1="0" y1="240" x2="640" y2="240"/>
+    <line x1="0" y1="300" x2="640" y2="300"/>
+    <line x1="80" y1="0" x2="80" y2="360"/>
+    <line x1="160" y1="0" x2="160" y2="360"/>
+    <line x1="240" y1="0" x2="240" y2="360"/>
+    <line x1="320" y1="0" x2="320" y2="360"/>
+    <line x1="400" y1="0" x2="400" y2="360"/>
+    <line x1="480" y1="0" x2="480" y2="360"/>
+    <line x1="560" y1="0" x2="560" y2="360"/>
+  </g>
+
+  <!-- Left Title & Pulse Telemetry -->
+  <g transform="translate(38, 72)">
+    <rect x="0" y="0" width="114" height="26" rx="13" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.2"/>
+    <circle cx="15" cy="13" r="4" fill="#fbbf24"/>
+    <text x="27" y="17" fill="#fcd34d" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="800" letter-spacing="1.4">4x4 MATRIX</text>
+
+    <text x="0" y="78" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="900" letter-spacing="-1.5">2048</text>
+    <text x="2" y="116" fill="#fbbf24" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="800" letter-spacing="5">PULSE</text>
+
+    <!-- Pulse wave line -->
+    <polyline points="2,142 46,142 58,124 72,158 86,132 98,142 192,142" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+
+    <text x="2" y="174" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600">SLIDE • FUSE • OVERDRIVE</text>
+
+    <!-- Score pill -->
+    <rect x="2" y="194" width="146" height="36" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <text x="16" y="210" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1">HIGH VOLTAGE</text>
+    <text x="16" y="224" fill="#fef08a" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="800">+2048 CORE</text>
+  </g>
+
+  <!-- 4x4 Board Frame -->
+  <g transform="translate(306, 32)">
+    <!-- Ambient outer frame -->
+    <rect x="-6" y="-6" width="308" height="308" rx="24" fill="none" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="2"/>
+    <rect x="0" y="0" width="296" height="296" rx="20" fill="#0b1120" fill-opacity="0.95" stroke="#334155" stroke-width="2"/>
+
+    <!-- Row 0 -->
+    <rect x="14" y="14" width="60" height="60" rx="11" fill="url(#t4)" stroke="#475569" stroke-width="1.2"/>
+    <text x="44" y="52" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" text-anchor="middle">4</text>
+
+    <rect x="83" y="14" width="60" height="60" rx="11" fill="#131c31" stroke="#1e293b" stroke-width="1"/>
+
+    <rect x="152" y="14" width="60" height="60" rx="11" fill="url(#t16)" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="1.2"/>
+    <text x="182" y="52" fill="#fffbeb" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" text-anchor="middle">16</text>
+
+    <rect x="221" y="14" width="60" height="60" rx="11" fill="url(#t32)" stroke="#fdba74" stroke-opacity="0.55" stroke-width="1.2"/>
+    <text x="251" y="52" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" text-anchor="middle">32</text>
+
+    <!-- Row 1 -->
+    <rect x="14" y="83" width="60" height="60" rx="11" fill="#131c31" stroke="#1e293b" stroke-width="1"/>
+
+    <rect x="83" y="83" width="60" height="60" rx="11" fill="url(#t64)" stroke="#fca5a5" stroke-opacity="0.55" stroke-width="1.2"/>
+    <text x="113" y="121" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" text-anchor="middle">64</text>
+
+    <rect x="152" y="83" width="60" height="60" rx="11" fill="url(#t128)" stroke="#fed7aa" stroke-opacity="0.6" stroke-width="1.2"/>
+    <text x="182" y="120" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" text-anchor="middle">128</text>
+
+    <rect x="221" y="83" width="60" height="60" rx="11" fill="url(#t512)" stroke="#fde68a" stroke-opacity="0.7" stroke-width="1.4"/>
+    <text x="251" y="120" fill="#181205" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="900" text-anchor="middle">512</text>
+
+    <!-- Row 2 -->
+    <rect x="14" y="152" width="60" height="60" rx="11" fill="url(#t4)" stroke="#475569" stroke-width="1.2"/>
+    <text x="44" y="190" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" text-anchor="middle">2</text>
+
+    <rect x="83" y="152" width="60" height="60" rx="11" fill="url(#t16)" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="1.2"/>
+    <text x="113" y="190" fill="#fffbeb" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" text-anchor="middle">8</text>
+
+    <rect x="152" y="152" width="60" height="60" rx="11" fill="url(#t1024)" stroke="#fef08a" stroke-width="1.5"/>
+    <text x="182" y="188" fill="#181205" font-family="system-ui, -apple-system, sans-serif" font-size="16.5" font-weight="900" text-anchor="middle">1024</text>
+
+    <!-- Hero 2048 Tile at (row 2-3 highlight at bottom right) -->
+    <rect x="221" y="152" width="60" height="60" rx="11" fill="url(#t128)" stroke="#fed7aa" stroke-opacity="0.6" stroke-width="1.2"/>
+    <text x="251" y="189" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" text-anchor="middle">256</text>
+
+    <!-- Row 3 -->
+    <rect x="14" y="221" width="60" height="60" rx="11" fill="#131c31" stroke="#1e293b" stroke-width="1"/>
+    <rect x="83" y="221" width="60" height="60" rx="11" fill="#131c31" stroke="#1e293b" stroke-width="1"/>
+
+    <rect x="152" y="221" width="60" height="60" rx="11" fill="url(#t512)" stroke="#fde68a" stroke-opacity="0.7" stroke-width="1.4"/>
+    <text x="182" y="258" fill="#181205" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="900" text-anchor="middle">512</text>
+
+    <!-- Blazing 2048 Tile -->
+    <g filter="url(#glow)">
+      <rect x="217" y="217" width="68" height="68" rx="13" fill="url(#t2048)" stroke="#ffffff" stroke-width="2.2"/>
+    </g>
+    <rect x="219" y="219" width="64" height="64" rx="12" fill="url(#t2048)"/>
+    <text x="251" y="257" fill="#090d16" font-family="system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="900" text-anchor="middle">2048</text>
+
+    <!-- Floating +2048 delta badge -->
+    <g transform="translate(206, 194)">
+      <rect x="0" y="0" width="62" height="22" rx="11" fill="#090d16" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="31" y="15" fill="#fde047" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="900" text-anchor="middle">+2048</text>
+    </g>
+  </g>
+</svg>
