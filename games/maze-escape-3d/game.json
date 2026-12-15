@@ -1,0 +1,26 @@
+{
+  "order": 11,
+  "id": "maze-escape-3d",
+  "title": "Labyrinth 3D",
+  "tagline": "Navigate first-person 3D neon corridors, collect shards, and reach the warp portal",
+  "description": "Step inside a procedural first-person 3D WebGL labyrinth lit by your personal torchlight. Chart unknown corridors on your live radar minimap, gather glowing amethyst crystals, and race the timer to escape through each floor's warp beacon.",
+  "category": "3D",
+  "tags": [
+    "3d",
+    "webgl",
+    "first-person",
+    "maze",
+    "exploration"
+  ],
+  "difficulty": "Medium",
+  "featured": false,
+  "accentColor": "#8b5cf6",
+  "controls": [
+    "W / S or Up / Down: Walk Forward / Back",
+    "A / D or Left / Right: Turn · Q / E: Strafe",
+    "Drag Screen or Touch Pad: Look & Move"
+  ],
+  "entry": "./games/maze-escape-3d/index.html",
+  "thumbnail": "./games/maze-escape-3d/thumb.svg",
+  "version": "1.0.0"
+}

@@ -28,6 +28,9 @@ A 100% static, offline-capable web arcade hub featuring **2D**, **3D (Three.js W
 | **TetriPulse** | `tetri-pulse` | `Puzzle` | 7-bag tetromino matrix, ghost piece, hold slot, next-3 queue, wall-kicks & combos |
 | **Stack Tower 3D** | `stack-tower-3d` | `3D` | Three.js isometric slab stacking with exact overhang shearing, falling physics & streaks |
 | **Dungeon of Echoes** | `dungeon-echoes` | `Adventure` | Multi-room procedural dungeon crawler with torchlight, sword & dash combat, relics & bosses |
+| **Slope Rush 3D** | `slope-rush-3d` | `3D` | High-speed 3D neon downhill sphere racer with sky gaps, boost pads, shards & red monoliths |
+| **Star Blaster 3D** | `star-blaster-3d` | `3D` | 3D space interceptor rail shooter with twin plasma cannons, overdrive cores & asteroid waves |
+| **Labyrinth 3D** | `maze-escape-3d` | `3D` | First-person 3D procedural torchlit maze explorer with radar minimap, crystals & warp portals |
 
 ---
 

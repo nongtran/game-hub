@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slope Rush 3D — Nexus Arcade</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #063820 0%, #030712 80%);
+      color: #f8fafc;
+      font-family: 'Chakra Petch', 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .hud-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hud-pill {
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: rgba(6, 14, 24, 0.78);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      backdrop-filter: blur(6px);
+    }
+    .hud-pill span {
+      display: block;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #86efac;
+    }
+    .hud-pill strong {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .boost-flash {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.2);
+      border: 1px solid rgba(34, 211, 238, 0.65);
+      color: #67e8f9;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+      z-index: 6;
+    }
+    .boost-flash.is-active {
+      opacity: 1;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(3, 7, 18, 0.68);
+      backdrop-filter: blur(6px);
+      z-index: 12;
+    }
+    .overlay[hidden] {
+      display: none !important;
+    }
+    .panel {
+      width: min(390px, calc(100% - 28px));
+      padding: 26px 24px;
+      border-radius: 20px;
+      background: rgba(10, 18, 30, 0.94);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72);
+      text-align: center;
+    }
+    .kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #4ade80;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .panel h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .panel p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: rgba(3, 7, 18, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .stat-box span {
+      display: block;
+      font-size: 0.65rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .stat-box strong {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .btn-action {
+      width: 100%;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #06b6d4);
+      color: #03130a;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(34, 197, 94, 0.55);
+    }
+    .btn-action:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <div class="hud">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span>Score</span>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="hud-pill">
+          <span>Speed</span>
+          <strong id="hud-speed">1.0×</strong>
+        </div>
+      </div>
+      <div class="hud-pill">
+        <span>Best</span>
+        <strong id="hud-best">0</strong>
+      </div>
+    </div>
+
+    <div class="boost-flash" id="boost-banner">TURBO BOOST!</div>
+
+    <div class="overlay" id="start-overlay">
+      <div class="panel">
+        <div class="kicker">3D NEON DOWNHILL</div>
+        <h1>Slope Rush 3D</h1>
+        <p>Steer with <strong>A / D</strong>, <strong>Left / Right</strong>, or drag horizontally. Avoid red monoliths, stay on the floating sky-track, and grab diamond shards!</p>
+        <button type="button" class="btn-action" id="start-btn">Drop In</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="gameover-overlay" hidden>
+      <div class="panel">
+        <div class="kicker">RUN ENDED</div>
+        <h1 id="gameover-reason">Fell Off Track!</h1>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>Score</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Shards</span>
+            <strong id="final-shards">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Best</span>
+            <strong id="final-best">0</strong>
+          </div>
+        </div>
+        <button type="button" class="btn-action" id="restart-btn">Roll Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../../assets/vendor/three.module.min.js';
+    import { HubBridge } from '../sdk/hub-bridge.js';
+
+    const BALL_RADIUS = 0.55;
+    const SLOPE_ANGLE = 0.24; // ~13.7 degrees downhill
+    const SLOPE_TAN = Math.tan(SLOPE_ANGLE);
+
+    const wrap = document.getElementById('stage-wrap');
+    const hudScore = document.getElementById('hud-score');
+    const hudSpeed = document.getElementById('hud-speed');
+    const hudBest = document.getElementById('hud-best');
+    const boostBanner = document.getElementById('boost-banner');
+    const startOverlay = document.getElementById('start-overlay');
+    const gameoverOverlay = document.getElementById('gameover-overlay');
+    const gameoverReason = document.getElementById('gameover-reason');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalShardsEl = document.getElementById('final-shards');
+    const finalBestEl = document.getElementById('final-best');
+
+    const hub = new HubBridge({
+      gameId: 'slope-rush-3d',
+      onRestart: () => startRun()
+    });
+    hudBest.textContent = String(hub.highScore);
+
+    // Three.js Setup
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030712, 0.0145);
+
+    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 180);
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch {
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+      } catch {
+        renderer = null;
+      }
+    }
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      wrap.prepend(renderer.domElement);
+    }
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xbbf7d0, 0x051018, 0.95));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(12, 26, 18);
+    scene.add(dirLight);
+
+    const ballGlow = new THREE.PointLight(0x22c55e, 1.8, 14);
+    scene.add(ballGlow);
+
+    // Player Sphere with Wireframe Meridian Cage
+    const ballGroup = new THREE.Group();
+    const ballCore = new THREE.Mesh(
+      new THREE.SphereGeometry(BALL_RADIUS, 24, 24),
+      new THREE.MeshStandardMaterial({
+        color: 0x22c55e,
+        emissive: 0x15803d,
+        emissiveIntensity: 0.45,
+        roughness: 0.25,
+        metalness: 0.2
+      })
+    );
+    const ballWire = new THREE.Mesh(
+      new THREE.SphereGeometry(BALL_RADIUS + 0.015, 12, 10),
+      new THREE.MeshBasicMaterial({ color: 0xbbf7d0, wireframe: true, transparent: true, opacity: 0.48 })
+    );
+    ballGroup.add(ballCore, ballWire);
+    scene.add(ballGroup);
+
+    const worldGroup = new THREE.Group();
+    const fxGroup = new THREE.Group();
+    scene.add(worldGroup, fxGroup);
+
+    // Shared Geometries & Materials
+    const hazardGeo = new THREE.BoxGeometry(1.45, 1.6, 1.45);
+    const hazardMat = new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      emissive: 0xb91c1c,
+      emissiveIntensity: 0.65,
+      roughness: 0.3
+    });
+    const shardGeo = new THREE.OctahedronGeometry(0.45, 0);
+    const shardMat = new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
+      emissive: 0xca8a04,
+      emissiveIntensity: 0.7,
+      roughness: 0.15,
+      metalness: 0.4
+    });
+    const boostMat = new THREE.MeshBasicMaterial({
+      color: 0x22d3ee,
+      transparent: true,
+      opacity: 0.75
+    });
+
+    // State
+    let state = 'idle'; // 'idle' | 'playing' | 'gameover'
+    let segments = [];
+    let particles = [];
+    let nextZ = 6;
+    let nextY = 0;
+    let lastCenterX = 0;
+    let segIndex = 0;
+
+    let ballPos = new THREE.Vector3(0, BALL_RADIUS + 0.1, 0);
+    let ballVel = new THREE.Vector3(0, 0, -22);
+    let grounded = true;
+    let distanceTravelled = 0;
+    let shardCount = 0;
+    let bonusScore = 0;
+    let boostTimer = 0;
+    let score = 0;
+    let lastReportedScore = -1;
+    let shakeTimer = 0;
+    let cooldownUntil = 0;
+
+    const keys = { left: false, right: false };
+    let dragSteer = 0;
+    let pointerDown = false;
+    let lastPointerX = 0;
+
+    function clearWorld() {
+      while (worldGroup.children.length > 0) {
+        const obj = worldGroup.children[0];
+        worldGroup.remove(obj);
+      }
+      while (fxGroup.children.length > 0) {
+        const p = fxGroup.children[0];
+        fxGroup.remove(p);
+        p.geometry?.dispose();
+        p.material?.dispose();
+      }
+      segments = [];
+      particles = [];
+    }
+
+    function createSegment() {
+      const idx = segIndex++;
+      const length = idx < 3 ? 22 : 16 + Math.random() * 10;
+      const width = idx < 3 ? 11.5 : Math.max(6.8, 10.5 - Math.min(idx * 0.08, 3.2));
+      const hasGap = idx >= 4 && Math.random() < 0.24;
+      const gapLen = hasGap ? 3.2 + Math.random() * 2.4 : 0;
+
+      // Advance start past gap
+      const zStart = nextZ - gapLen;
+      const yStart = nextY - gapLen * SLOPE_TAN - (hasGap ? 0.4 : 0);
+
+      // Smooth lateral shift
+      const maxShift = idx < 3 ? 0 : 3.2;
+      const centerX = idx < 3 ? 0 : THREE.MathUtils.clamp(lastCenterX + (Math.random() - 0.5) * maxShift * 2, -12, 12);
+      lastCenterX = centerX;
+
+      const zEnd = zStart - length;
+      const yEnd = yStart - length * SLOPE_TAN;
+      const zMid = (zStart + zEnd) * 0.5;
+      const yMid = (yStart + yEnd) * 0.5;
+      const hypLen = Math.hypot(length, yStart - yEnd);
+
+      const group = new THREE.Group();
+
+      // Main neon highway slab
+      const slabGeo = new THREE.BoxGeometry(width, 0.7, hypLen);
+      const slabMat = new THREE.MeshStandardMaterial({
+        color: 0x091620,
+        emissive: 0x052e16,
+        emissiveIntensity: 0.35,
+        roughness: 0.55,
+        metalness: 0.25
+      });
+      const slab = new THREE.Mesh(slabGeo, slabMat);
+      slab.position.set(centerX, yMid - 0.35, zMid);
+      slab.rotation.x = -SLOPE_ANGLE;
+      group.add(slab);
+
+      // Glowing neon side rails
+      const railGeo = new THREE.BoxGeometry(0.18, 0.22, hypLen);
+      const railMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+      for (const side of [-1, 1]) {
+        const rail = new THREE.Mesh(railGeo, railMat);
+        rail.position.set(centerX + side * (width * 0.5 - 0.09), yMid + 0.08, zMid);
+        rail.rotation.x = -SLOPE_ANGLE;
+        group.add(rail);
+      }
+
+      // Cross stripes
+      const stripeGeo = new THREE.BoxGeometry(width - 0.3, 0.04, 0.14);
+      const stripeMat = new THREE.MeshBasicMaterial({ color: 0x16a34a, transparent: true, opacity: 0.55 });
+      const stripeCount = Math.floor(length / 4);
+      for (let s = 1; s < stripeCount; s++) {
+        const t = s / stripeCount;
+        const sz = THREE.MathUtils.lerp(zStart, zEnd, t);
+        const sy = THREE.MathUtils.lerp(yStart, yEnd, t);
+        const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+        stripe.position.set(centerX, sy + 0.04, sz);
+        stripe.rotation.x = -SLOPE_ANGLE;
+        group.add(stripe);
+      }
+
+      const hazards = [];
+      const shards = [];
+      let boostPad = null;
+
+      // Spawn hazards on non-starter segments
+      if (idx >= 2) {
+        const hazardCount = Math.min(3, 1 + Math.floor(idx / 8) + (Math.random() < 0.45 ? 1 : 0));
+        for (let h = 0; h < hazardCount; h++) {
+          const t = 0.22 + (h + Math.random() * 0.45) * (0.62 / hazardCount);
+          const hz = THREE.MathUtils.lerp(zStart, zEnd, t);
+          const hy = THREE.MathUtils.lerp(yStart, yEnd, t);
+          const hx = centerX + (Math.random() - 0.5) * (width - 2.4);
+          const mesh = new THREE.Mesh(hazardGeo, hazardMat);
+          mesh.position.set(hx, hy + 0.8, hz);
+          mesh.rotation.x = -SLOPE_ANGLE;
+          group.add(mesh);
+          hazards.push({ x: hx, y: hy + 0.8, z: hz, halfW: 0.72, halfH: 0.8, halfD: 0.72 });
+        }
+
+        // Optional cyan boost pad
+        if (Math.random() < 0.32) {
+          const bt = 0.35 + Math.random() * 0.35;
+          const bz = THREE.MathUtils.lerp(zStart, zEnd, bt);
+          const by = THREE.MathUtils.lerp(yStart, yEnd, bt);
+          const bx = centerX + (Math.random() - 0.5) * (width - 3.2);
+          const pad = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 3.2), boostMat);
+          pad.position.set(bx, by + 0.06, bz);
+          pad.rotation.x = -SLOPE_ANGLE;
+          group.add(pad);
+          boostPad = { x: bx, z: bz, halfW: 1.05, halfD: 1.7, triggered: false };
+        }
+
+        // Collectible golden shards
+        if (Math.random() < 0.75) {
+          const st = 0.25 + Math.random() * 0.55;
+          const sz = THREE.MathUtils.lerp(zStart, zEnd, st);
+          const sy = THREE.MathUtils.lerp(yStart, yEnd, st);
+          const sx = centerX + (Math.random() - 0.5) * (width - 2.6);
+          const tooClose = hazards.some((hz) => Math.hypot(hz.x - sx, hz.z - sz) < 2.2);
+          if (!tooClose) {
+            const mesh = new THREE.Mesh(shardGeo, shardMat);
+            mesh.position.set(sx, sy + 0.85, sz);
+            group.add(mesh);
+            shards.push({ x: sx, y: sy + 0.85, z: sz, mesh, collected: false });
+          }
+        }
+      }
+
+      worldGroup.add(group);
+      segments.push({
+        group,
+        zStart,
+        zEnd,
+        yStart,
+        yEnd,
+        centerX,
+        halfW: width * 0.5,
+        hazards,
+        shards,
+        boostPad
+      });
+
+      nextZ = zEnd;
+      nextY = yEnd;
+    }
+
+    function spawnBurst(pos, colorHex, count = 12) {
+      const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+      for (let i = 0; i < count; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(pos);
+        fxGroup.add(mesh);
+        particles.push({
+          mesh,
+          vx: (Math.random() - 0.5) * 12,
+          vy: 2 + Math.random() * 8,
+          vz: (Math.random() - 0.5) * 12,
+          life: 0.75 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function resetScene() {
+      clearWorld();
+      nextZ = 8;
+      nextY = 0;
+      lastCenterX = 0;
+      segIndex = 0;
+      for (let i = 0; i < 12; i++) createSegment();
+
+      ballPos.set(0, BALL_RADIUS + 0.05, 0);
+      ballVel.set(0, 0, -21);
+      grounded = true;
+      distanceTravelled = 0;
+      shardCount = 0;
+      bonusScore = 0;
+      boostTimer = 0;
+      score = 0;
+      lastReportedScore = -1;
+      shakeTimer = 0;
+      dragSteer = 0;
+
+      ballGroup.position.copy(ballPos);
+      ballGroup.visible = true;
+      boostBanner.classList.remove('is-active');
+      hudScore.textContent = '0';
+      hudSpeed.textContent = '1.0×';
+    }
+
+    function startRun() {
+      resetScene();
+      state = 'playing';
+      startOverlay.hidden = true;
+      gameoverOverlay.hidden = true;
+      hub.reportScore(0);
+    }
+
+    function triggerGameOver(reasonText) {
+      if (state !== 'playing') return;
+      state = 'gameover';
+      cooldownUntil = performance.now() + 450;
+      shakeTimer = 0.35;
+      hub.sfx.hit();
+      hub.sfx.gameover();
+      spawnBurst(ballPos, 0xef4444, 18);
+
+      const res = hub.reportGameOver(score, { shards: shardCount });
+      hudBest.textContent = String(res.highScore);
+      gameoverReason.textContent = reasonText;
+      finalScoreEl.textContent = String(score);
+      finalShardsEl.textContent = String(shardCount);
+      finalBestEl.textContent = String(res.highScore);
+      gameoverOverlay.hidden = false;
+    }
+
+    // Input Handling
+    document.getElementById('start-btn').addEventListener('click', startRun);
+    document.getElementById('restart-btn').addEventListener('click', startRun);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) {
+        if (state === 'idle') startRun();
+        else if (state === 'gameover' && performance.now() > cooldownUntil) startRun();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      pointerDown = true;
+      lastPointerX = e.clientX;
+      if (state === 'idle') startRun();
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!pointerDown || state !== 'playing') return;
+      const dx = e.clientX - lastPointerX;
+      lastPointerX = e.clientX;
+      dragSteer = THREE.MathUtils.clamp(dragSteer + dx * 0.035, -1, 1);
+    });
+    window.addEventListener('pointerup', () => {
+      pointerDown = false;
+      dragSteer = 0;
+    });
+
+    window.addEventListener('resize', () => {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer?.setSize(w, h);
+    });
+
+    resetScene();
+    let prevTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.04, (now - prevTime) / 1000);
+      prevTime = now;
+
+      if (!hub.paused) {
+        if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+
+        // Rotate collectible shards
+        for (const seg of segments) {
+          for (const sh of seg.shards) {
+            if (!sh.collected) sh.mesh.rotation.y += dt * 3.2;
+          }
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          p.vy -= 22 * dt;
+          p.mesh.position.x += p.vx * dt;
+          p.mesh.position.y += p.vy * dt;
+          p.mesh.position.z += p.vz * dt;
+          p.mesh.material.opacity = Math.max(0, p.life);
+          if (p.life <= 0) {
+            fxGroup.remove(p.mesh);
+            p.mesh.material.dispose();
+            particles.splice(i, 1);
+          }
+        }
+
+        if (state === 'playing') {
+          if (boostTimer > 0) {
+            boostTimer = Math.max(0, boostTimer - dt);
+            if (boostTimer === 0) boostBanner.classList.remove('is-active');
+          }
+
+          const baseSpeed = Math.min(48, 21 + distanceTravelled * 0.022);
+          const targetSpeed = baseSpeed + (boostTimer > 0 ? 11 : 0);
+          ballVel.z = -targetSpeed;
+
+          const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + dragSteer;
+          dragSteer *= 0.84;
+          const steerAccel = 44;
+          ballVel.x += steerInput * steerAccel * dt;
+          ballVel.x *= Math.pow(0.06, dt);
+          ballVel.x = THREE.MathUtils.clamp(ballVel.x, -17, 17);
+
+          ballPos.x += ballVel.x * dt;
+          ballPos.z += ballVel.z * dt;
+          distanceTravelled += targetSpeed * dt;
+
+          // Find current track segment under ball
+          let activeSeg = null;
+          for (const seg of segments) {
+            if (ballPos.z <= seg.zStart + 0.3 && ballPos.z >= seg.zEnd - 0.3) {
+              if (Math.abs(ballPos.x - seg.centerX) <= seg.halfW + 0.15) {
+                activeSeg = seg;
+                break;
+              }
+            }
+          }
+
+          if (activeSeg) {
+            const t = THREE.MathUtils.clamp(
+              (activeSeg.zStart - ballPos.z) / Math.max(0.01, activeSeg.zStart - activeSeg.zEnd),
+              0,
+              1
+            );
+            const surfaceY = THREE.MathUtils.lerp(activeSeg.yStart, activeSeg.yEnd, t) + BALL_RADIUS;
+
+            if (ballPos.y <= surfaceY + 0.45 && ballPos.y >= surfaceY - 1.4 && ballVel.y <= 3) {
+              ballPos.y = surfaceY;
+              ballVel.y = -targetSpeed * SLOPE_TAN;
+              grounded = true;
+            } else {
+              grounded = false;
+              ballVel.y -= 32 * dt;
+              ballPos.y += ballVel.y * dt;
+            }
+
+            // Check boost pad
+            if (activeSeg.boostPad && !activeSeg.boostPad.triggered) {
+              const bp = activeSeg.boostPad;
+              if (
+                Math.abs(ballPos.x - bp.x) < bp.halfW + BALL_RADIUS &&
+                Math.abs(ballPos.z - bp.z) < bp.halfD + BALL_RADIUS
+              ) {
+                bp.triggered = true;
+                boostTimer = 2.0;
+                bonusScore += 25;
+                boostBanner.classList.add('is-active');
+                hub.sfx.powerup();
+                spawnBurst(ballPos, 0x22d3ee, 10);
+              }
+            }
+
+            // Check shards
+            for (const sh of activeSeg.shards) {
+              if (sh.collected) continue;
+              if (ballPos.distanceTo(sh.mesh.position) < BALL_RADIUS + 0.65) {
+                sh.collected = true;
+                sh.mesh.visible = false;
+                shardCount++;
+                bonusScore += 50;
+                hub.sfx.pickup();
+                spawnBurst(sh.mesh.position, 0xfacc15, 10);
+              }
+            }
+
+            // Check hazards
+            for (const hz of activeSeg.hazards) {
+              if (
+                Math.abs(ballPos.x - hz.x) < hz.halfW + BALL_RADIUS * 0.78 &&
+                Math.abs(ballPos.z - hz.z) < hz.halfD + BALL_RADIUS * 0.78 &&
+                Math.abs(ballPos.y - hz.y) < hz.halfH + BALL_RADIUS * 0.78
+              ) {
+                ballGroup.visible = false;
+                triggerGameOver('Smashed Into Hazard!');
+                break;
+              }
+            }
+          } else {
+            grounded = false;
+            ballVel.y -= 34 * dt;
+            ballPos.y += ballVel.y * dt;
+          }
+
+          // Check fall into abyss
+          const expectedTrackY = -distanceTravelled * SLOPE_TAN;
+          if (state === 'playing' && ballPos.y < expectedTrackY - 12) {
+            triggerGameOver('Fell Into the Abyss!');
+          }
+
+          // Spin ball realistically
+          ballGroup.position.copy(ballPos);
+          ballGroup.rotation.x -= (targetSpeed * dt) / BALL_RADIUS;
+          ballGroup.rotation.z -= (ballVel.x * dt) / BALL_RADIUS;
+          ballGlow.position.set(ballPos.x, ballPos.y + 1.2, ballPos.z);
+
+          // Spawn ahead & prune behind
+          while (nextZ > ballPos.z - 150) createSegment();
+          while (segments.length > 0 && segments[0].zEnd > ballPos.z + 24) {
+            const old = segments.shift();
+            worldGroup.remove(old.group);
+          }
+
+          // Update score & HUD
+          score = Math.floor(distanceTravelled * 0.5) + bonusScore;
+          hudScore.textContent = String(score);
+          hudSpeed.textContent = `${(targetSpeed / 21).toFixed(1)}×`;
+          if (score !== lastReportedScore) {
+            lastReportedScore = score;
+            const res = hub.reportScore(score);
+            hudBest.textContent = String(res.highScore);
+          }
+        } else if (state === 'idle') {
+          ballGroup.rotation.y += dt * 1.4;
+          ballGroup.position.set(0, BALL_RADIUS + 0.1 + Math.sin(now * 0.004) * 0.12, 0);
+        }
+
+        // Trailing Perspective Camera with subtle turn bank & crash shake
+        const shakeX = shakeTimer > 0 ? (Math.random() - 0.5) * 0.6 : 0;
+        const shakeY = shakeTimer > 0 ? (Math.random() - 0.5) * 0.6 : 0;
+        const camTargetX = ballPos.x * 0.85 + shakeX;
+        const camTargetY = ballPos.y + 3.6 + shakeY;
+        const camTargetZ = ballPos.z + 6.8;
+
+        camera.position.x += (camTargetX - camera.position.x) * Math.min(1, dt * 8);
+        camera.position.y += (camTargetY - camera.position.y) * Math.min(1, dt * 8);
+        camera.position.z = camTargetZ;
+        camera.lookAt(ballPos.x * 0.7, ballPos.y - 0.6, ballPos.z - 8);
+        camera.rotation.z = -ballVel.x * 0.008;
+      }
+
+      renderer?.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

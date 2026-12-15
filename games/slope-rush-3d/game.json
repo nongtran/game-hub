@@ -1,0 +1,26 @@
+{
+  "order": 9,
+  "id": "slope-rush-3d",
+  "title": "Slope Rush 3D",
+  "tagline": "Roll at breakneck speed down endless neon 3D sky-slopes and dodge red hazards",
+  "description": "Steer a high-velocity neon sphere down a procedurally generated 3D downhill highway suspended in cyber-space. Carve around red monolith hazards, hit turbo boost pads, clear sky gaps, and collect energy shards as speed escalates.",
+  "category": "3D",
+  "tags": [
+    "3d",
+    "webgl",
+    "slope",
+    "racing",
+    "endless"
+  ],
+  "difficulty": "Medium",
+  "featured": true,
+  "accentColor": "#22c55e",
+  "controls": [
+    "A / D or Left / Right: Steer Sphere",
+    "Drag / Touch Left-Right: Precision Steer",
+    "Space / Enter: Launch / Restart"
+  ],
+  "entry": "./games/slope-rush-3d/index.html",
+  "thumbnail": "./games/slope-rush-3d/thumb.svg",
+  "version": "1.0.0"
+}

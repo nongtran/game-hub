@@ -76,10 +76,13 @@ async function main() {
     'flappy-cyber',
     'tetri-pulse',
     'stack-tower-3d',
-    'dungeon-echoes'
+    'dungeon-echoes',
+    'slope-rush-3d',
+    'star-blaster-3d',
+    'maze-escape-3d'
   ];
 
-  assert(registry.games.length >= 8, `At least 8 games registered (found ${registry.games.length})`);
+  assert(registry.games.length >= 11, `At least 11 games registered (found ${registry.games.length})`);
   for (const id of expectedIds) {
     assert(registry.games.some((g) => g.id === id), `Famous game '${id}' is registered`);
   }

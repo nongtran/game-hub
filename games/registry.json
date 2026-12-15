@@ -1,7 +1,7 @@
 {
   "hubName": "Nexus Arcade",
   "version": "1.0.0",
-  "totalGames": 8,
+  "totalGames": 11,
   "categories": [
     {
       "id": "2D",
@@ -11,7 +11,7 @@
     {
       "id": "3D",
       "label": "3D Worlds",
-      "count": 2
+      "count": 5
     },
     {
       "id": "Adventure",
@@ -232,6 +232,84 @@
       ],
       "entry": "./games/dungeon-echoes/index.html",
       "thumbnail": "./games/dungeon-echoes/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 9,
+      "id": "slope-rush-3d",
+      "title": "Slope Rush 3D",
+      "tagline": "Roll at breakneck speed down endless neon 3D sky-slopes and dodge red hazards",
+      "description": "Steer a high-velocity neon sphere down a procedurally generated 3D downhill highway suspended in cyber-space. Carve around red monolith hazards, hit turbo boost pads, clear sky gaps, and collect energy shards as speed escalates.",
+      "category": "3D",
+      "tags": [
+        "3d",
+        "webgl",
+        "slope",
+        "racing",
+        "endless"
+      ],
+      "difficulty": "Medium",
+      "featured": true,
+      "accentColor": "#22c55e",
+      "controls": [
+        "A / D or Left / Right: Steer Sphere",
+        "Drag / Touch Left-Right: Precision Steer",
+        "Space / Enter: Launch / Restart"
+      ],
+      "entry": "./games/slope-rush-3d/index.html",
+      "thumbnail": "./games/slope-rush-3d/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 10,
+      "id": "star-blaster-3d",
+      "title": "Star Blaster 3D",
+      "tagline": "Pilot a 3D starfighter through deep-space asteroid fields and enemy drone waves",
+      "description": "Take command of an agile twin-wing 3D interceptor in a high-intensity WebGL space tunnel. Bank around tumbling asteroids, fire twin plasma bolts at incoming fighter drones, and grab overdrive cores to climb through escalating waves.",
+      "category": "3D",
+      "tags": [
+        "3d",
+        "webgl",
+        "shooter",
+        "space",
+        "arcade"
+      ],
+      "difficulty": "Medium",
+      "featured": false,
+      "accentColor": "#f97316",
+      "controls": [
+        "WASD / Arrow Keys or Mouse / Touch: Pilot Ship",
+        "Space / Click / Hold: Fire Twin Plasma",
+        "Auto-Fire Supported While Moving"
+      ],
+      "entry": "./games/star-blaster-3d/index.html",
+      "thumbnail": "./games/star-blaster-3d/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 11,
+      "id": "maze-escape-3d",
+      "title": "Labyrinth 3D",
+      "tagline": "Navigate first-person 3D neon corridors, collect shards, and reach the warp portal",
+      "description": "Step inside a procedural first-person 3D WebGL labyrinth lit by your personal torchlight. Chart unknown corridors on your live radar minimap, gather glowing amethyst crystals, and race the timer to escape through each floor's warp beacon.",
+      "category": "3D",
+      "tags": [
+        "3d",
+        "webgl",
+        "first-person",
+        "maze",
+        "exploration"
+      ],
+      "difficulty": "Medium",
+      "featured": false,
+      "accentColor": "#8b5cf6",
+      "controls": [
+        "W / S or Up / Down: Walk Forward / Back",
+        "A / D or Left / Right: Turn · Q / E: Strafe",
+        "Drag Screen or Touch Pad: Look & Move"
+      ],
+      "entry": "./games/maze-escape-3d/index.html",
+      "thumbnail": "./games/maze-escape-3d/thumb.svg",
       "version": "1.0.0"
     }
   ]

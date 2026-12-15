@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labyrinth 3D — Nexus Arcade</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060512;
+      color: #f8fafc;
+      font-family: 'Chakra Petch', 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    canvas.webgl-stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .hud-pill {
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: rgba(12, 10, 28, 0.8);
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      backdrop-filter: blur(6px);
+    }
+    .hud-pill span {
+      display: block;
+      font-size: 0.63rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #c4b5fd;
+    }
+    .hud-pill strong {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .minimap-wrap {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(9, 10, 24, 0.86);
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 6;
+      pointer-events: none;
+    }
+    #minimap-canvas {
+      display: block;
+      border-radius: 8px;
+    }
+    .floor-toast {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.22);
+      border: 1px solid rgba(34, 211, 238, 0.7);
+      color: #a5f3fc;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+      z-index: 6;
+    }
+    .floor-toast.is-visible {
+      opacity: 1;
+    }
+    .touch-pad {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 7;
+    }
+    .pad-btn {
+      min-width: 54px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      background: rgba(15, 16, 36, 0.82);
+      color: #e9d5ff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pad-btn:active {
+      background: rgba(139, 92, 246, 0.4);
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(6, 5, 18, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 12;
+    }
+    .overlay[hidden] {
+      display: none !important;
+    }
+    .panel {
+      width: min(390px, calc(100% - 28px));
+      padding: 26px 24px;
+      border-radius: 20px;
+      background: rgba(15, 16, 36, 0.95);
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.74);
+      text-align: center;
+    }
+    .kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #a78bfa;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .panel h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .panel p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: rgba(6, 5, 18, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .stat-box span {
+      display: block;
+      font-size: 0.65rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .stat-box strong {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .btn-action {
+      width: 100%;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(139, 92, 246, 0.55);
+    }
+    .btn-action:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <div class="hud-top">
+      <div class="hud-pill">
+        <span>Floor</span>
+        <strong id="hud-floor">1</strong>
+      </div>
+      <div class="hud-pill">
+        <span>Score</span>
+        <strong id="hud-score">0</strong>
+      </div>
+      <div class="hud-pill">
+        <span>Time</span>
+        <strong id="hud-time">75s</strong>
+      </div>
+      <div class="hud-pill">
+        <span>Best</span>
+        <strong id="hud-best">0</strong>
+      </div>
+    </div>
+
+    <div class="minimap-wrap">
+      <canvas id="minimap-canvas" width="128" height="128" aria-label="Labyrinth radar minimap"></canvas>
+    </div>
+
+    <div class="floor-toast" id="floor-toast">FLOOR CLEARED! +TIME BONUS</div>
+
+    <div class="touch-pad" role="group" aria-label="First-person movement controls">
+      <button type="button" class="pad-btn" data-hold="turnLeft">Turn L</button>
+      <button type="button" class="pad-btn" data-hold="forward">Forward</button>
+      <button type="button" class="pad-btn" data-hold="backward">Back</button>
+      <button type="button" class="pad-btn" data-hold="turnRight">Turn R</button>
+    </div>
+
+    <div class="overlay" id="start-overlay">
+      <div class="panel">
+        <div class="kicker">FIRST-PERSON 3D EXPLORER</div>
+        <h1>Labyrinth 3D</h1>
+        <p>Navigate with <strong>W / S / Arrows</strong> to walk, <strong>A / D</strong> or drag to look around. Collect purple crystals and reach the glowing <strong>Cyan Warp Portal</strong> before time runs out!</p>
+        <button type="button" class="btn-action" id="start-btn">Enter Labyrinth</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="gameover-overlay" hidden>
+      <div class="panel">
+        <div class="kicker">SIGNAL EXPIRED</div>
+        <h1>Time's Up!</h1>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>Score</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Floor</span>
+            <strong id="final-floor">1</strong>
+          </div>
+          <div class="stat-box">
+            <span>Best</span>
+            <strong id="final-best">0</strong>
+          </div>
+        </div>
+        <button type="button" class="btn-action" id="restart-btn">Explore Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../../assets/vendor/three.module.min.js';
+    import { HubBridge } from '../sdk/hub-bridge.js';
+
+    const CELL = 4;
+    const WALL_H = 3.6;
+    const PLAYER_R = 0.72;
+
+    const wrap = document.getElementById('stage-wrap');
+    const hudFloor = document.getElementById('hud-floor');
+    const hudScore = document.getElementById('hud-score');
+    const hudTime = document.getElementById('hud-time');
+    const hudBest = document.getElementById('hud-best');
+    const floorToast = document.getElementById('floor-toast');
+    const minimapCanvas = document.getElementById('minimap-canvas');
+    const mctx = minimapCanvas.getContext('2d');
+    const startOverlay = document.getElementById('start-overlay');
+    const gameoverOverlay = document.getElementById('gameover-overlay');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalFloorEl = document.getElementById('final-floor');
+    const finalBestEl = document.getElementById('final-best');
+
+    const hub = new HubBridge({
+      gameId: 'maze-escape-3d',
+      onRestart: () => startRun()
+    });
+    hudBest.textContent = String(hub.highScore);
+
+    // Offline procedural CanvasTexture generators (zero external images)
+    function makeWallTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#181438';
+      g.fillRect(0, 0, 128, 128);
+      g.strokeStyle = '#3b2d7a';
+      g.lineWidth = 3;
+      g.strokeRect(4, 4, 120, 120);
+      g.fillStyle = '#241c54';
+      g.fillRect(10, 10, 50, 48);
+      g.fillRect(68, 10, 50, 48);
+      g.fillRect(10, 68, 108, 50);
+      g.strokeStyle = 'rgba(139, 92, 246, 0.55)';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(0, 63);
+      g.lineTo(128, 63);
+      g.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeFloorTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0c1022';
+      g.fillRect(0, 0, 128, 128);
+      g.strokeStyle = 'rgba(99, 102, 241, 0.35)';
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, 126, 126);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Scene Setup
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060512);
+    scene.fog = new THREE.FogExp2(0x060512, 0.055);
+
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 70);
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch {
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: false });
+      } catch {
+        renderer = null;
+      }
+    }
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.domElement.className = 'webgl-stage';
+      wrap.prepend(renderer.domElement);
+    }
+
+    scene.add(new THREE.AmbientLight(0x4c1d95, 0.72));
+    const torchLight = new THREE.PointLight(0xe0e7ff, 2.5, 19, 1.4);
+    scene.add(torchLight);
+
+    const wallMat = new THREE.MeshStandardMaterial({ map: makeWallTexture(), roughness: 0.72, metalness: 0.15 });
+    const floorTex = makeFloorTexture();
+    const crystalGeo = new THREE.OctahedronGeometry(0.45, 0);
+    const crystalMat = new THREE.MeshStandardMaterial({
+      color: 0xc084fc,
+      emissive: 0x9333ea,
+      emissiveIntensity: 0.85,
+      roughness: 0.15
+    });
+
+    const mazeGroup = new THREE.Group();
+    scene.add(mazeGroup);
+
+    // State
+    let state = 'idle'; // 'idle' | 'playing' | 'gameover'
+    let floorNum = 1;
+    let score = 0;
+    let timeLeft = 75;
+    let mazeSize = 9;
+    let grid = [];
+    let visited = [];
+    let crystals = [];
+    let exitCell = { r: 1, c: 1 };
+    let portalMesh = null;
+    let portalRing = null;
+
+    let player = { x: CELL * 1.5, z: CELL * 1.5, yaw: 0 };
+    let toastTimer = 0;
+    let cooldownUntil = 0;
+
+    const input = {
+      forward: false,
+      backward: false,
+      turnLeft: false,
+      turnRight: false,
+      strafeLeft: false,
+      strafeRight: false
+    };
+    let dragging = false;
+    let lastDragX = 0;
+
+    function generateMaze(size) {
+      // Odd dimensions; 1 = wall, 0 = corridor
+      const g = Array.from({ length: size }, () => Array(size).fill(1));
+      const stack = [[1, 1]];
+      g[1][1] = 0;
+
+      const dirs = [
+        [0, -2],
+        [2, 0],
+        [0, 2],
+        [-2, 0]
+      ];
+
+      while (stack.length > 0) {
+        const [r, c] = stack[stack.length - 1];
+        const shuffled = [...dirs].sort(() => Math.random() - 0.5);
+        let carved = false;
+        for (const [dr, dc] of shuffled) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr > 0 && nr < size - 1 && nc > 0 && nc < size - 1 && g[nr][nc] === 1) {
+            g[r + dr / 2][c + dc / 2] = 0;
+            g[nr][nc] = 0;
+            stack.push([nr, nc]);
+            carved = true;
+            break;
+          }
+        }
+        if (!carved) stack.pop();
+      }
+      return g;
+    }
+
+    function findFarthestCell(g, startR, startC) {
+      const size = g.length;
+      const dist = Array.from({ length: size }, () => Array(size).fill(-1));
+      const q = [[startR, startC]];
+      dist[startR][startC] = 0;
+      let far = { r: startR, c: startC, d: 0 };
+
+      while (q.length > 0) {
+        const [r, c] = q.shift();
+        if (dist[r][c] > far.d) far = { r, c, d: dist[r][c] };
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size && g[nr][nc] === 0 && dist[nr][nc] === -1) {
+            dist[nr][nc] = dist[r][c] + 1;
+            q.push([nr, nc]);
+          }
+        }
+      }
+      return far;
+    }
+
+    function buildFloor(num) {
+      while (mazeGroup.children.length > 0) {
+        mazeGroup.remove(mazeGroup.children[0]);
+      }
+      crystals = [];
+
+      mazeSize = Math.min(17, 7 + num * 2);
+      grid = generateMaze(mazeSize);
+      visited = Array.from({ length: mazeSize }, () => Array(mazeSize).fill(false));
+
+      const totalSpan = mazeSize * CELL;
+      floorTex.repeat.set(mazeSize, mazeSize);
+
+      // Floor & Ceiling planes
+      const floorMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(totalSpan, totalSpan),
+        new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85 })
+      );
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.set(totalSpan * 0.5, 0, totalSpan * 0.5);
+      mazeGroup.add(floorMesh);
+
+      const ceilMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(totalSpan, totalSpan),
+        new THREE.MeshBasicMaterial({ color: 0x070616 })
+      );
+      ceilMesh.rotation.x = Math.PI / 2;
+      ceilMesh.position.set(totalSpan * 0.5, WALL_H, totalSpan * 0.5);
+      mazeGroup.add(ceilMesh);
+
+      // Build Wall Cubes
+      const wallGeo = new THREE.BoxGeometry(CELL, WALL_H, CELL);
+      const openCells = [];
+      for (let r = 0; r < mazeSize; r++) {
+        for (let c = 0; c < mazeSize; c++) {
+          if (grid[r][c] === 1) {
+            const wall = new THREE.Mesh(wallGeo, wallMat);
+            wall.position.set((c + 0.5) * CELL, WALL_H * 0.5, (r + 0.5) * CELL);
+            mazeGroup.add(wall);
+          } else if (!(r === 1 && c === 1)) {
+            openCells.push({ r, c });
+          }
+        }
+      }
+
+      // Exit Portal at farthest corridor cell
+      exitCell = findFarthestCell(grid, 1, 1);
+      const ex = (exitCell.c + 0.5) * CELL;
+      const ez = (exitCell.r + 0.5) * CELL;
+
+      portalMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.85, 0.85, WALL_H * 0.9, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+      );
+      portalMesh.position.set(ex, WALL_H * 0.45, ez);
+      mazeGroup.add(portalMesh);
+
+      portalRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.95, 0.08, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0xa5f3fc })
+      );
+      portalRing.position.set(ex, 1.5, ez);
+      mazeGroup.add(portalRing);
+
+      const portalLight = new THREE.PointLight(0x22d3ee, 2.2, 14);
+      portalLight.position.set(ex, 1.8, ez);
+      mazeGroup.add(portalLight);
+
+      // Scatter Amethyst Crystals
+      const candidateCells = openCells
+        .filter((cell) => !(cell.r === exitCell.r && cell.c === exitCell.c))
+        .sort(() => Math.random() - 0.5);
+      const crystalCount = Math.min(candidateCells.length, 4 + num * 2);
+      for (let i = 0; i < crystalCount; i++) {
+        const cell = candidateCells[i];
+        const mesh = new THREE.Mesh(crystalGeo, crystalMat);
+        mesh.position.set((cell.c + 0.5) * CELL, 1.35, (cell.r + 0.5) * CELL);
+        mazeGroup.add(mesh);
+        crystals.push({ r: cell.r, c: cell.c, mesh, collected: false });
+      }
+
+      // Position Player facing an open neighbor from (1,1)
+      player.x = 1.5 * CELL;
+      player.z = 1.5 * CELL;
+      if (grid[1][2] === 0) player.yaw = -Math.PI / 2; // East (+X)
+      else if (grid[2][1] === 0) player.yaw = Math.PI; // South (+Z)
+      else player.yaw = 0;
+
+      markVisited(1, 1);
+      syncCamera();
+      drawMinimap();
+    }
+
+    function markVisited(r, c) {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < mazeSize && nc >= 0 && nc < mazeSize) {
+            visited[nr][nc] = true;
+          }
+        }
+      }
+    }
+
+    function isWallAt(wx, wz) {
+      const checks = [
+        [wx - PLAYER_R, wz - PLAYER_R],
+        [wx + PLAYER_R, wz - PLAYER_R],
+        [wx - PLAYER_R, wz + PLAYER_R],
+        [wx + PLAYER_R, wz + PLAYER_R]
+      ];
+      for (const [px, pz] of checks) {
+        const c = Math.floor(px / CELL);
+        const r = Math.floor(pz / CELL);
+        if (r < 0 || r >= mazeSize || c < 0 || c >= mazeSize || grid[r][c] === 1) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function syncCamera() {
+      camera.position.set(player.x, 1.65, player.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = player.yaw;
+      camera.rotation.x = 0;
+      torchLight.position.set(player.x, 2.0, player.z);
+    }
+
+    function drawMinimap() {
+      const w = minimapCanvas.width;
+      const h = minimapCanvas.height;
+      mctx.fillStyle = '#070816';
+      mctx.fillRect(0, 0, w, h);
+
+      const tile = w / mazeSize;
+      for (let r = 0; r < mazeSize; r++) {
+        for (let c = 0; c < mazeSize; c++) {
+          if (!visited[r][c]) continue;
+          mctx.fillStyle = grid[r][c] === 1 ? '#3b2d7a' : '#131733';
+          mctx.fillRect(c * tile, r * tile, tile + 0.5, tile + 0.5);
+        }
+      }
+
+      // Draw crystals on visited tiles
+      mctx.fillStyle = '#c084fc';
+      for (const cr of crystals) {
+        if (!cr.collected && visited[cr.r][cr.c]) {
+          mctx.beginPath();
+          mctx.arc((cr.c + 0.5) * tile, (cr.r + 0.5) * tile, Math.max(2, tile * 0.25), 0, Math.PI * 2);
+          mctx.fill();
+        }
+      }
+
+      // Always show Cyan Exit Beacon pulsing on radar
+      mctx.fillStyle = '#22d3ee';
+      mctx.beginPath();
+      mctx.arc((exitCell.c + 0.5) * tile, (exitCell.r + 0.5) * tile, Math.max(2.6, tile * 0.34), 0, Math.PI * 2);
+      mctx.fill();
+
+      // Player dot & heading vector
+      const px = (player.x / CELL) * tile;
+      const pz = (player.z / CELL) * tile;
+      mctx.strokeStyle = '#4ade80';
+      mctx.lineWidth = 2;
+      mctx.beginPath();
+      mctx.moveTo(px, pz);
+      mctx.lineTo(px - Math.sin(player.yaw) * tile * 1.1, pz - Math.cos(player.yaw) * tile * 1.1);
+      mctx.stroke();
+
+      mctx.fillStyle = '#4ade80';
+      mctx.beginPath();
+      mctx.arc(px, pz, Math.max(2.5, tile * 0.32), 0, Math.PI * 2);
+      mctx.fill();
+    }
+
+    function updateHud() {
+      hudFloor.textContent = String(floorNum);
+      hudScore.textContent = String(score);
+      hudTime.textContent = `${Math.ceil(Math.max(0, timeLeft))}s`;
+      const res = hub.reportScore(score, { floor: floorNum });
+      hudBest.textContent = String(res.highScore);
+    }
+
+    function startRun() {
+      floorNum = 1;
+      score = 0;
+      timeLeft = 75;
+      toastTimer = 0;
+      floorToast.classList.remove('is-visible');
+      buildFloor(floorNum);
+      startOverlay.hidden = true;
+      gameoverOverlay.hidden = true;
+      state = 'playing';
+      updateHud();
+    }
+
+    function triggerGameOver() {
+      state = 'gameover';
+      cooldownUntil = performance.now() + 450;
+      hub.sfx.gameover();
+      const res = hub.reportGameOver(score, { floor: floorNum });
+      hudBest.textContent = String(res.highScore);
+      finalScoreEl.textContent = String(score);
+      finalFloorEl.textContent = String(floorNum);
+      finalBestEl.textContent = String(res.highScore);
+      gameoverOverlay.hidden = false;
+    }
+
+    // Inputs
+    document.getElementById('start-btn').addEventListener('click', startRun);
+    document.getElementById('restart-btn').addEventListener('click', startRun);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') input.forward = true;
+      if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') input.backward = true;
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') input.turnLeft = true;
+      if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') input.turnRight = true;
+      if (e.key === 'q' || e.key === 'Q') input.strafeLeft = true;
+      if (e.key === 'e' || e.key === 'E') input.strafeRight = true;
+      if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) {
+        if (state === 'idle') startRun();
+        else if (state === 'gameover' && performance.now() > cooldownUntil) startRun();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') input.forward = false;
+      if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') input.backward = false;
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') input.turnLeft = false;
+      if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') input.turnRight = false;
+      if (e.key === 'q' || e.key === 'Q') input.strafeLeft = false;
+      if (e.key === 'e' || e.key === 'E') input.strafeRight = false;
+    });
+
+    document.querySelectorAll('.pad-btn[data-hold]').forEach((btn) => {
+      const key = btn.dataset.hold;
+      const setVal = (val) => { input[key] = val; };
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); setVal(true); });
+      btn.addEventListener('pointerup', () => setVal(false));
+      btn.addEventListener('pointerleave', () => setVal(false));
+      btn.addEventListener('pointercancel', () => setVal(false));
+    });
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      lastDragX = e.clientX;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging || state !== 'playing') return;
+      const dx = e.clientX - lastDragX;
+      lastDragX = e.clientX;
+      player.yaw -= dx * 0.0065;
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    window.addEventListener('resize', () => {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer?.setSize(w, h);
+    });
+
+    buildFloor(1);
+    let prevTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+
+      if (!hub.paused) {
+        if (toastTimer > 0) {
+          toastTimer = Math.max(0, toastTimer - dt);
+          if (toastTimer === 0) floorToast.classList.remove('is-visible');
+        }
+
+        // Animate portal & crystals
+        if (portalRing) {
+          portalRing.rotation.y += dt * 2.2;
+          portalRing.rotation.x = Math.sin(now * 0.002) * 0.4;
+        }
+        for (const cr of crystals) {
+          if (!cr.collected) {
+            cr.mesh.rotation.y += dt * 2.6;
+            cr.mesh.position.y = 1.35 + Math.sin(now * 0.004 + cr.r) * 0.14;
+          }
+        }
+
+        if (state === 'playing') {
+          timeLeft -= dt;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateHud();
+            triggerGameOver();
+          } else {
+            hudTime.textContent = `${Math.ceil(timeLeft)}s`;
+          }
+
+          const turnSpeed = 2.45;
+          if (input.turnLeft) player.yaw += turnSpeed * dt;
+          if (input.turnRight) player.yaw -= turnSpeed * dt;
+
+          const moveSpeed = 7.4;
+          const fwd = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
+          const strafe = (input.strafeRight ? 1 : 0) - (input.strafeLeft ? 1 : 0);
+
+          let vx = (-Math.sin(player.yaw) * fwd + Math.cos(player.yaw) * strafe) * moveSpeed * dt;
+          let vz = (-Math.cos(player.yaw) * fwd - Math.sin(player.yaw) * strafe) * moveSpeed * dt;
+
+          // Axis-separated wall sliding collision
+          if (!isWallAt(player.x + vx, player.z)) player.x += vx;
+          if (!isWallAt(player.x, player.z + vz)) player.z += vz;
+
+          const pr = Math.floor(player.z / CELL);
+          const pc = Math.floor(player.x / CELL);
+          markVisited(pr, pc);
+
+          // Collect crystals
+          for (const cr of crystals) {
+            if (cr.collected) continue;
+            if (Math.hypot(player.x - cr.mesh.position.x, player.z - cr.mesh.position.z) < 1.35) {
+              cr.collected = true;
+              cr.mesh.visible = false;
+              score += 100;
+              hub.sfx.pickup();
+              updateHud();
+            }
+          }
+
+          // Check Exit Warp Portal
+          const ex = (exitCell.c + 0.5) * CELL;
+          const ez = (exitCell.r + 0.5) * CELL;
+          if (Math.hypot(player.x - ex, player.z - ez) < 1.55) {
+            const timeBonus = Math.floor(timeLeft) * 10;
+            score += 300 + timeBonus;
+            floorNum++;
+            timeLeft = Math.min(95, timeLeft + 38);
+            toastTimer = 2.4;
+            floorToast.textContent = `FLOOR ${floorNum} REACHED! +${300 + timeBonus} PTS`;
+            floorToast.classList.add('is-visible');
+            hub.sfx.powerup();
+            buildFloor(floorNum);
+            updateHud();
+          }
+
+          syncCamera();
+          drawMinimap();
+        } else if (state === 'idle') {
+          player.yaw += dt * 0.25;
+          syncCamera();
+        }
+      }
+
+      renderer?.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
