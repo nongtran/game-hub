@@ -1,0 +1,26 @@
+{
+  "order": 12,
+  "id": "cyber-invaders",
+  "title": "Cyber Invaders",
+  "tagline": "Defend the neon grid against alien waves, mystery UFOs, and Mothership bosses with destructible bunkers.",
+  "description": "Classic Space Invaders reimagined in high-voltage neon. Weave beneath plasma volleys, shelter behind destructible energy bunkers, intercept Mystery UFOs for Spread Shot, Rapid Laser, Shield Repair, and EMP Bomb power-ups, and conquer escalating Mothership boss waves.",
+  "category": "2D",
+  "tags": [
+    "2d",
+    "arcade",
+    "shooter",
+    "invaders",
+    "space"
+  ],
+  "difficulty": "Medium",
+  "featured": true,
+  "accentColor": "#22d3ee",
+  "controls": [
+    "A / D or Left / Right: Move Ship",
+    "Space / Auto-Fire: Plasma · E / Shift: EMP",
+    "Touch Drag or On-Screen Controls"
+  ],
+  "entry": "./games/cyber-invaders/index.html",
+  "thumbnail": "./games/cyber-invaders/thumb.svg",
+  "version": "1.0.0"
+}

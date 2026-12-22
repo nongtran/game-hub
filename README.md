@@ -31,6 +31,11 @@ A 100% static, offline-capable web arcade hub featuring **2D**, **3D (Three.js W
 | **Slope Rush 3D** | `slope-rush-3d` | `3D` | High-speed 3D neon downhill sphere racer with sky gaps, boost pads, shards & red monoliths |
 | **Star Blaster 3D** | `star-blaster-3d` | `3D` | 3D space interceptor rail shooter with twin plasma cannons, overdrive cores & asteroid waves |
 | **Labyrinth 3D** | `maze-escape-3d` | `3D` | First-person 3D procedural torchlit maze explorer with radar minimap, crystals & warp portals |
+| **Cyber Invaders** | `cyber-invaders` | `2D` | Neon Space Invaders waves with destructible bunkers, Mystery UFO power-ups, EMP & Mothership bosses |
+| **Neon Pong** | `neon-pong` | `2D` | High-speed 2D cyber paddle duel with spin physics, arena power orbs, 3 AI tiers, 2P Local & Endless Rally |
+| **Astro Drift** | `astro-drift` | `2D` | 360° zero-gravity vector Asteroids with Phase Dash, splitting rocks, combo chains & Hunter Saucers |
+| **Pulse Chomp** | `pulse-chomp` | `2D` | Neon maze chaser with buffered turns, warp tunnels, Power Cores & 4 distinct AI cyber-ghosts |
+| **Sky Bounce** | `sky-bounce` | `2D` | Endless vertical cyber jumper with spring pads, jetpacks, holo-shields, moving ledges & patrol drones |
 
 ---
 

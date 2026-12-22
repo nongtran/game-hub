@@ -1,0 +1,26 @@
+{
+  "order": 16,
+  "id": "sky-bounce",
+  "title": "Sky Bounce",
+  "tagline": "Leap endlessly into a neon skyline with spring pads, jetpacks, moving ledges, and stomp-able drones.",
+  "description": "Climb higher and higher across glowing cyber platforms in this snappy vertical jumper. Chain spring pads, fire up turbo jetpacks, collect floating energy crystals, stomp patrol drones from above, and wrap effortlessly across screen edges.",
+  "category": "2D",
+  "tags": [
+    "2d",
+    "arcade",
+    "jumper",
+    "platformer",
+    "endless"
+  ],
+  "difficulty": "Easy",
+  "featured": false,
+  "accentColor": "#10b981",
+  "controls": [
+    "A / D or Left / Right: Air-Control",
+    "Touch Drag or Left / Right Touch Buttons",
+    "Stomp Patrol Drones From Above"
+  ],
+  "entry": "./games/sky-bounce/index.html",
+  "thumbnail": "./games/sky-bounce/thumb.svg",
+  "version": "1.0.0"
+}

@@ -1,12 +1,12 @@
 {
   "hubName": "Nexus Arcade",
   "version": "1.0.0",
-  "totalGames": 11,
+  "totalGames": 16,
   "categories": [
     {
       "id": "2D",
       "label": "2D Arcade",
-      "count": 3
+      "count": 8
     },
     {
       "id": "3D",
@@ -310,6 +310,136 @@
       ],
       "entry": "./games/maze-escape-3d/index.html",
       "thumbnail": "./games/maze-escape-3d/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 12,
+      "id": "cyber-invaders",
+      "title": "Cyber Invaders",
+      "tagline": "Defend the neon grid against alien waves, mystery UFOs, and Mothership bosses with destructible bunkers.",
+      "description": "Classic Space Invaders reimagined in high-voltage neon. Weave beneath plasma volleys, shelter behind destructible energy bunkers, intercept Mystery UFOs for Spread Shot, Rapid Laser, Shield Repair, and EMP Bomb power-ups, and conquer escalating Mothership boss waves.",
+      "category": "2D",
+      "tags": [
+        "2d",
+        "arcade",
+        "shooter",
+        "invaders",
+        "space"
+      ],
+      "difficulty": "Medium",
+      "featured": true,
+      "accentColor": "#22d3ee",
+      "controls": [
+        "A / D or Left / Right: Move Ship",
+        "Space / Auto-Fire: Plasma · E / Shift: EMP",
+        "Touch Drag or On-Screen Controls"
+      ],
+      "entry": "./games/cyber-invaders/index.html",
+      "thumbnail": "./games/cyber-invaders/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 13,
+      "id": "neon-pong",
+      "title": "Neon Pong",
+      "tagline": "High-speed 2D cyber paddle duel with spin physics, arena orbs, 3 AI tiers, and 2P local mode.",
+      "description": "Face off on a glowing synthwave court with responsive spin physics, comet trails, and mid-court power orbs (Wide Paddle, Turbo Ball, Multi-Ball). Challenge 3 adaptive AI tiers, go head-to-head in 2P Local mode, or chase high scores in Endless Rally.",
+      "category": "2D",
+      "tags": [
+        "2d",
+        "arcade",
+        "pong",
+        "sports",
+        "2-player"
+      ],
+      "difficulty": "Easy",
+      "featured": false,
+      "accentColor": "#38bdf8",
+      "controls": [
+        "W / S or Up / Down: Move Paddle",
+        "Mouse / Multi-Touch Drag on Your Half",
+        "1P vs AI (3 Tiers) · 2P Local · Endless Rally"
+      ],
+      "entry": "./games/neon-pong/index.html",
+      "thumbnail": "./games/neon-pong/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 14,
+      "id": "astro-drift",
+      "title": "Astro Drift",
+      "tagline": "360° neon vector Asteroids with inertial thrust, Phase Dash, splitting rocks, and hunter saucers.",
+      "description": "Pilot a razor-sharp neon vector starfighter in zero-gravity space. Drift through wrap-around asteroid belts, shatter colossal rocks into glowing fragments, phase-dash through tight hazards, and duel hostile Hunter Saucers across endless waves.",
+      "category": "2D",
+      "tags": [
+        "2d",
+        "arcade",
+        "asteroids",
+        "space",
+        "vector"
+      ],
+      "difficulty": "Hard",
+      "featured": true,
+      "accentColor": "#a855f7",
+      "controls": [
+        "A / D or Left / Right: Rotate · W / Up: Thrust",
+        "Space: Fire · Shift / K: Phase Dash",
+        "On-Screen Touch Flight Controls"
+      ],
+      "entry": "./games/astro-drift/index.html",
+      "thumbnail": "./games/astro-drift/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 15,
+      "id": "pulse-chomp",
+      "title": "Pulse Chomp",
+      "tagline": "Devour glowing neon pellets, outsmart 4 distinct cyber-ghosts, and hunt them down with Power Cores.",
+      "description": "Navigate a glowing cyber-labyrinth with responsive buffered turns and side warp tunnels. Collect every energy pellet, grab Power Cores to turn the tables on 4 unique AI ghosts for escalating 200→1600 chain bonuses, and advance through faster maze tiers.",
+      "category": "2D",
+      "tags": [
+        "2d",
+        "arcade",
+        "maze",
+        "classic",
+        "retro"
+      ],
+      "difficulty": "Medium",
+      "featured": false,
+      "accentColor": "#facc15",
+      "controls": [
+        "WASD / Arrow Keys: Steer (Buffered Turns)",
+        "Swipe Anywhere or On-Screen D-Pad",
+        "Grab Power Cores to Hunt Ghosts"
+      ],
+      "entry": "./games/pulse-chomp/index.html",
+      "thumbnail": "./games/pulse-chomp/thumb.svg",
+      "version": "1.0.0"
+    },
+    {
+      "order": 16,
+      "id": "sky-bounce",
+      "title": "Sky Bounce",
+      "tagline": "Leap endlessly into a neon skyline with spring pads, jetpacks, moving ledges, and stomp-able drones.",
+      "description": "Climb higher and higher across glowing cyber platforms in this snappy vertical jumper. Chain spring pads, fire up turbo jetpacks, collect floating energy crystals, stomp patrol drones from above, and wrap effortlessly across screen edges.",
+      "category": "2D",
+      "tags": [
+        "2d",
+        "arcade",
+        "jumper",
+        "platformer",
+        "endless"
+      ],
+      "difficulty": "Easy",
+      "featured": false,
+      "accentColor": "#10b981",
+      "controls": [
+        "A / D or Left / Right: Air-Control",
+        "Touch Drag or Left / Right Touch Buttons",
+        "Stomp Patrol Drones From Above"
+      ],
+      "entry": "./games/sky-bounce/index.html",
+      "thumbnail": "./games/sky-bounce/thumb.svg",
       "version": "1.0.0"
     }
   ]

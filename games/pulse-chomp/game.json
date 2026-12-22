@@ -1,0 +1,26 @@
+{
+  "order": 15,
+  "id": "pulse-chomp",
+  "title": "Pulse Chomp",
+  "tagline": "Devour glowing neon pellets, outsmart 4 distinct cyber-ghosts, and hunt them down with Power Cores.",
+  "description": "Navigate a glowing cyber-labyrinth with responsive buffered turns and side warp tunnels. Collect every energy pellet, grab Power Cores to turn the tables on 4 unique AI ghosts for escalating 200→1600 chain bonuses, and advance through faster maze tiers.",
+  "category": "2D",
+  "tags": [
+    "2d",
+    "arcade",
+    "maze",
+    "classic",
+    "retro"
+  ],
+  "difficulty": "Medium",
+  "featured": false,
+  "accentColor": "#facc15",
+  "controls": [
+    "WASD / Arrow Keys: Steer (Buffered Turns)",
+    "Swipe Anywhere or On-Screen D-Pad",
+    "Grab Power Cores to Hunt Ghosts"
+  ],
+  "entry": "./games/pulse-chomp/index.html",
+  "thumbnail": "./games/pulse-chomp/thumb.svg",
+  "version": "1.0.0"
+}

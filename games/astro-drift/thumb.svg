@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050510"/>
+      <stop offset="55%" stop-color="#110a26"/>
+      <stop offset="100%" stop-color="#061224"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect x="18" y="16" width="604" height="328" rx="14" fill="none" stroke="#a855f7" stroke-opacity="0.48" stroke-width="2"/>
+
+  <!-- Starfield -->
+  <g fill="#e2e8f0" opacity="0.65">
+    <circle cx="74" cy="60" r="1.5"/><circle cx="192" cy="48" r="1.2"/><circle cx="310" cy="70" r="1.8"/>
+    <circle cx="468" cy="54" r="1.4"/><circle cx="566" cy="96" r="1.6"/><circle cx="96" cy="240" r="1.4"/>
+    <circle cx="530" cy="260" r="1.6"/><circle cx="402" cy="296" r="1.2"/>
+  </g>
+
+  <!-- Vector Asteroids -->
+  <g fill="#0f172a" fill-opacity="0.55" stroke-width="2.6" stroke-linejoin="round" filter="url(#glow)">
+    <polygon points="118,92 152,78 184,104 176,144 136,158 104,132" stroke="#a855f7"/>
+    <polygon points="484,84 532,72 566,108 552,154 504,164 470,132" stroke="#38bdf8"/>
+    <polygon points="468,214 494,204 514,226 502,254 472,252" stroke="#c084fc"/>
+    <polygon points="154,234 178,224 192,248 172,268 148,256" stroke="#22d3ee"/>
+  </g>
+
+  <!-- Shattering Asteroid & Sparks -->
+  <g transform="translate(384, 134)" filter="url(#glow)">
+    <polygon points="-14,-18 12,-22 22,0 6,18 -18,12" fill="none" stroke="#facc15" stroke-width="2.4" stroke-dasharray="10 6"/>
+    <circle cx="0" cy="0" r="9" fill="#fde047" opacity="0.8"/>
+    <line x1="-26" y1="-16" x2="-12" y2="-8" stroke="#f43f5e" stroke-width="2.5"/>
+    <line x1="28" y1="-8" x2="14" y2="-2" stroke="#22d3ee" stroke-width="2.5"/>
+    <line x1="16" y1="24" x2="8" y2="12" stroke="#c084fc" stroke-width="2.5"/>
+  </g>
+
+  <!-- Laser Bolts -->
+  <g stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)">
+    <line x1="294" y1="184" x2="322" y2="168"/>
+    <line x1="336" y1="160" x2="362" y2="146"/>
+  </g>
+
+  <!-- Phase Dash Afterimage -->
+  <g transform="translate(216, 224) rotate(-28)" opacity="0.32">
+    <polygon points="22,0 -18,-15 -10,0 -18,15" fill="none" stroke="#a855f7" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(242, 210) rotate(-28)" opacity="0.58">
+    <polygon points="22,0 -18,-15 -10,0 -18,15" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+  </g>
+
+  <!-- Vector Starfighter -->
+  <g transform="translate(272, 195) rotate(-28)" filter="url(#glow)">
+    <polygon points="-12,-6 -30,0 -12,6" fill="#facc15"/>
+    <polygon points="24,0 -18,-16 -10,0 -18,16" fill="#0f172a" stroke="#e9d5ff" stroke-width="2.8" stroke-linejoin="round"/>
+    <circle cx="3" cy="0" r="3.5" fill="#22d3ee"/>
+  </g>
+
+  <!-- Title Callout -->
+  <g transform="translate(38, 294)">
+    <text x="0" y="18" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="900" letter-spacing="1.8">ASTRO <tspan fill="#a855f7">DRIFT</tspan></text>
+    <text x="2" y="34" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2">360° VECTOR // PHASE DASH // HUNTER SAUCERS</text>
+  </g>
+</svg>

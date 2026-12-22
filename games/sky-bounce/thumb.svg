@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#04101c"/>
+      <stop offset="55%" stop-color="#081c2e"/>
+      <stop offset="100%" stop-color="#110b26"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect x="20" y="18" width="600" height="324" rx="14" fill="none" stroke="#10b981" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- Stars -->
+  <g fill="#e2e8f0" opacity="0.65">
+    <circle cx="84" cy="52" r="1.5"/><circle cx="196" cy="40" r="1.2"/><circle cx="348" cy="54" r="1.8"/>
+    <circle cx="512" cy="46" r="1.4"/><circle cx="576" cy="112" r="1.6"/>
+  </g>
+
+  <!-- Platforms -->
+  <!-- Moving Blue Platform -->
+  <rect x="116" y="88" width="112" height="14" rx="7" fill="#38bdf8" filter="url(#glow)"/>
+  <!-- Static Cyan Platform -->
+  <rect x="404" y="132" width="112" height="14" rx="7" fill="#22d3ee" filter="url(#glow)"/>
+  <!-- Fragile Amber Platform -->
+  <rect x="148" y="216" width="108" height="14" rx="7" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/>
+  <!-- Spring Pad Emerald Platform -->
+  <g transform="translate(274, 266)" filter="url(#glow)">
+    <rect x="0" y="0" width="124" height="16" rx="8" fill="#10b981"/>
+    <rect x="44" y="-8" width="36" height="8" rx="3" fill="#fde047"/>
+  </g>
+
+  <!-- Floating Energy Crystal -->
+  <g transform="translate(460, 96)" filter="url(#glow)">
+    <polygon points="0,-14 10,0 0,14 -10,0" fill="#facc15" stroke="#fef9c3" stroke-width="1.5"/>
+  </g>
+
+  <!-- Jetpack Exhaust Trail -->
+  <path d="M 336 254 L 336 168" stroke="#10b981" stroke-width="16" stroke-linecap="round" opacity="0.28" filter="url(#glow)"/>
+  <path d="M 336 244 L 336 168" stroke="#fde047" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Cyber Jumper Character -->
+  <g transform="translate(336, 146)" filter="url(#glow)">
+    <!-- Jetpack Tanks -->
+    <rect x="-24" y="-6" width="8" height="22" rx="4" fill="#f59e0b"/>
+    <rect x="16" y="-6" width="8" height="22" rx="4" fill="#f59e0b"/>
+    <!-- Body -->
+    <rect x="-17" y="-18" width="34" height="36" rx="12" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+    <!-- Visor -->
+    <rect x="-11" y="-10" width="22" height="10" rx="5" fill="#04101c"/>
+    <circle cx="-4" cy="-5" r="2.6" fill="#38bdf8"/>
+    <circle cx="5" cy="-5" r="2.6" fill="#38bdf8"/>
+  </g>
+
+  <!-- Title Callout -->
+  <g transform="translate(42, 294)">
+    <text x="0" y="18" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="900" letter-spacing="1.8">SKY <tspan fill="#10b981">BOUNCE</tspan></text>
+    <text x="2" y="34" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2">SPRING PADS // JETPACKS // ENDLESS CLIMB</text>
+  </g>
+</svg>

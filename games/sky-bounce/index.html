@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sky Bounce — Nexus Arcade</title>
+  <style>
+    :root {
+      --emerald: #10b981;
+      --cyan: #22d3ee;
+      --gold: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --btn-size: 34px;
+    }
+    @media (pointer: coarse) { :root { --btn-size: 44px; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #0a2438 0%, #04101c 75%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none; -webkit-user-select: none;
+    }
+    .shell {
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      width: 100%; height: 100%;
+      padding: max(8px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px))
+               max(8px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+      gap: 6px;
+    }
+    .hud {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      width: 100%; max-width: 540px; padding: 6px 12px;
+      background: rgba(6, 18, 32, 0.88); border: 1px solid rgba(16, 185, 129, 0.34);
+      border-radius: 12px; backdrop-filter: blur(8px); flex-shrink: 0;
+    }
+    .hud-stats { display: flex; align-items: center; gap: clamp(10px, 2vw, 18px); flex-wrap: wrap; }
+    .stat { display: flex; flex-direction: column; line-height: 1.1; }
+    .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .stat-val { font-size: clamp(14px, 2vw, 18px); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-val.emerald { color: var(--emerald); }
+    .stat-val.gold { color: var(--gold); }
+    .hud-actions { display: flex; align-items: center; gap: 6px; }
+    .hud-btn {
+      min-width: var(--btn-size); min-height: var(--btn-size); padding: 0 10px;
+      border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.85); color: var(--text);
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .hud-btn.active { border-color: var(--emerald); color: var(--emerald); }
+
+    .stage-wrap {
+      position: relative; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 540px;
+      display: grid; place-items: center;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; width: auto; height: 100%;
+      aspect-ratio: 480 / 680; object-fit: contain;
+      background: #04101c; border: 1.5px solid rgba(16, 185, 129, 0.36);
+      border-radius: 14px; box-shadow: 0 16px 46px rgba(0, 0, 0, 0.62);
+      touch-action: none;
+    }
+    .overlay {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: rgba(4, 16, 28, 0.76); backdrop-filter: blur(5px); border-radius: 14px; z-index: 10;
+    }
+    .overlay[hidden] { display: none !important; }
+    .card {
+      width: min(360px, calc(100% - 24px)); padding: 22px 20px; border-radius: 18px;
+      background: rgba(10, 24, 42, 0.96); border: 1px solid rgba(16, 185, 129, 0.45);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7); text-align: center;
+    }
+    .kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: var(--emerald); text-transform: uppercase; margin-bottom: 6px; }
+    .card h1 { font-size: 1.75rem; font-weight: 900; margin-bottom: 8px; }
+    .card p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 16px; }
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 16px; padding: 12px; border-radius: 12px;
+      background: rgba(4, 16, 28, 0.8); border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .summary-grid span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .summary-grid strong { font-size: 1.2rem; font-weight: 900; color: var(--emerald); }
+    .btn-primary {
+      width: 100%; padding: 12px 18px; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #22d3ee); color: #04101c;
+      font-family: inherit; font-size: 1rem; font-weight: 900; cursor: pointer;
+    }
+
+    .touch-bar {
+      display: none; width: 100%; max-width: 540px; gap: 12px;
+      justify-content: space-between; flex-shrink: 0;
+    }
+    @media (pointer: coarse), (max-width: 720px) { .touch-bar { display: flex; } }
+    .touch-btn {
+      flex: 1; height: 46px; border-radius: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(10, 24, 42, 0.9);
+      color: #f8fafc; font-size: 18px; font-weight: 800; touch-action: none;
+    }
+    .touch-btn:active { background: rgba(16, 185, 129, 0.25); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hud">
+      <div class="hud-stats">
+        <div class="stat"><span class="stat-label">Score</span><span class="stat-val emerald" id="hud-score">0</span></div>
+        <div class="stat"><span class="stat-label">Best</span><span class="stat-val" id="hud-best">0</span></div>
+        <div class="stat"><span class="stat-label">Height</span><span class="stat-val gold" id="hud-height">0m</span></div>
+        <div class="stat"><span class="stat-label">Status</span><span class="stat-val" id="hud-status">READY</span></div>
+      </div>
+      <div class="hud-actions">
+        <button type="button" class="hud-btn" id="btn-pause" title="Pause (P)">II</button>
+        <button type="button" class="hud-btn" id="btn-mute" title="Mute (M)">SFX</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <canvas id="stage" width="480" height="680" aria-label="Sky Bounce game canvas"></canvas>
+
+      <div class="overlay" id="start-overlay">
+        <div class="card">
+          <div class="kicker">2D ENDLESS VERTICAL JUMPER</div>
+          <h1>Sky Bounce</h1>
+          <p>Steer with <strong>A / D</strong>, <strong>Arrows</strong>, or <strong>Touch Drag</strong>. Hit green spring pads, grab Jetpacks &amp; Holo-Shields, and stomp patrol drones from above!</p>
+          <button type="button" class="btn-primary" id="start-btn">Start Climbing</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="pause-overlay" hidden>
+        <div class="card">
+          <div class="kicker">CLIMB PAUSED</div>
+          <h1>Suspended</h1>
+          <p>Press <strong>P</strong> or click Resume to continue your ascent.</p>
+          <button type="button" class="btn-primary" id="resume-btn">Resume Climb</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="gameover-overlay" hidden>
+        <div class="card">
+          <div class="kicker">GRAVITY WINS</div>
+          <h1>Ascent Ended</h1>
+          <div class="summary-grid">
+            <div><span>Score</span><strong id="final-score">0</strong></div>
+            <div><span>Best</span><strong id="final-best">0</strong></div>
+            <div><span>Height</span><strong id="final-height">0m</strong></div>
+          </div>
+          <button type="button" class="btn-primary" id="restart-btn">Jump Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="touch-bar">
+      <button type="button" class="touch-btn" id="t-left">◀ LEFT</button>
+      <button type="button" class="touch-btn" id="t-right">RIGHT ▶</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { HubBridge } from '../sdk/hub-bridge.js';
+
+    const W = 480;
+    const H = 680;
+    const GRAVITY = 1480;
+    const JUMP_VY = -660;
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+
+    const hudScore = document.getElementById('hud-score');
+    const hudBest = document.getElementById('hud-best');
+    const hudHeight = document.getElementById('hud-height');
+    const hudStatus = document.getElementById('hud-status');
+    const btnPause = document.getElementById('btn-pause');
+    const btnMute = document.getElementById('btn-mute');
+    const startOverlay = document.getElementById('start-overlay');
+    const pauseOverlay = document.getElementById('pause-overlay');
+    const gameoverOverlay = document.getElementById('gameover-overlay');
+
+    let state = 'start';
+    let score = 0;
+    let bonusScore = 0;
+    let maxAltitude = 0;
+    let cameraY = 0;
+    let highestPlatformY = H - 40;
+
+    const keys = { left: false, right: false };
+    let dragTargetX = null;
+
+    const player = {
+      x: W / 2, y: H - 90, w: 32, h: 36,
+      vx: 0, vy: JUMP_VY, facing: 1,
+      jetpackTimer: 0, shield: false
+    };
+
+    let platforms = [];
+    let items = [];
+    let drones = [];
+    let particles = [];
+    const stars = Array.from({ length: 65 }, () => ({
+      x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + 0.5, a: Math.random() * 0.6 + 0.2
+    }));
+
+    const hub = new HubBridge({
+      gameId: 'sky-bounce',
+      onRestart: () => startGame(),
+      onPauseChange: (paused) => {
+        if (state === 'playing' && paused) setPaused(true);
+        else if (state === 'paused' && !paused) setPaused(false);
+      },
+      onMuteChange: (muted) => {
+        btnMute.textContent = muted ? 'MUTE' : 'SFX';
+        btnMute.classList.toggle('active', !muted);
+      }
+    });
+
+    hudBest.textContent = hub.highScore.toLocaleString('en-US');
+    btnMute.textContent = hub.muted ? 'MUTE' : 'SFX';
+    btnMute.classList.toggle('active', !hub.muted);
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 160 + 40;
+        particles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          r: Math.random() * 3 + 1.2, color, life: 0.45
+        });
+      }
+    }
+
+    function generatePlatformsUpTo(targetY) {
+      while (highestPlatformY > targetY) {
+        const alt = Math.max(0, Math.floor((H - highestPlatformY) / 10));
+        const gap = Math.min(108, 62 + Math.random() * 28 + Math.min(20, alt * 0.012));
+        highestPlatformY -= gap;
+        const pw = Math.max(66, 94 - Math.min(22, alt * 0.01));
+        const px = 16 + Math.random() * (W - pw - 32);
+
+        const roll = Math.random();
+        let type = 'static';
+        if (roll < Math.min(0.32, 0.08 + alt * 0.00025)) type = 'moving';
+        else if (roll < 0.44 && alt > 80) type = 'fragile';
+        else if (roll < 0.54) type = 'spring';
+
+        const plat = {
+          x: px, y: highestPlatformY, w: pw, h: 14,
+          type,
+          vx: type === 'moving' ? (Math.random() < 0.5 ? 1 : -1) * (85 + Math.min(110, alt * 0.08)) : 0,
+          broken: false
+        };
+        platforms.push(plat);
+
+        // Occasional power-up or crystal
+        const itemRoll = Math.random();
+        if (type !== 'fragile' && itemRoll < 0.05) {
+          items.push({ x: px + pw / 2, y: highestPlatformY - 22, type: 'jetpack', r: 13 });
+        } else if (type !== 'fragile' && itemRoll < 0.085 && !player.shield) {
+          items.push({ x: px + pw / 2, y: highestPlatformY - 22, type: 'shield', r: 13 });
+        } else if (itemRoll < 0.26) {
+          items.push({ x: px + pw / 2, y: highestPlatformY - 26, type: 'crystal', r: 10 });
+        }
+
+        // Occasional patrol drone at altitude > 140m
+        if (alt > 140 && Math.random() < 0.08) {
+          drones.push({
+            x: 60 + Math.random() * (W - 120),
+            y: highestPlatformY - 40,
+            vx: (Math.random() < 0.5 ? 1 : -1) * 95,
+            r: 17
+          });
+        }
+      }
+    }
+
+    function updateHud() {
+      hudScore.textContent = score.toLocaleString('en-US');
+      hudBest.textContent = Math.max(score, hub.highScore).toLocaleString('en-US');
+      hudHeight.textContent = `${maxAltitude}m`;
+      if (player.jetpackTimer > 0) hudStatus.textContent = `JETPACK ${player.jetpackTimer.toFixed(1)}s`;
+      else if (player.shield) hudStatus.textContent = 'SHIELD ON';
+      else hudStatus.textContent = 'CLIMBING';
+    }
+
+    function startGame() {
+      score = 0;
+      bonusScore = 0;
+      maxAltitude = 0;
+      cameraY = 0;
+      highestPlatformY = H - 40;
+      platforms = [
+        { x: W / 2 - 64, y: H - 40, w: 128, h: 14, type: 'static', vx: 0, broken: false }
+      ];
+      items = [];
+      drones = [];
+      particles = [];
+      player.x = W / 2;
+      player.y = H - 80;
+      player.vx = 0;
+      player.vy = JUMP_VY;
+      player.jetpackTimer = 0;
+      player.shield = false;
+
+      generatePlatformsUpTo(-H);
+      state = 'playing';
+      startOverlay.hidden = true;
+      pauseOverlay.hidden = true;
+      gameoverOverlay.hidden = true;
+      hub.reportScore(0, { height: 0 });
+      hub.sfx.jump();
+      updateHud();
+    }
+
+    function setPaused(paused) {
+      if (state !== 'playing' && state !== 'paused') return;
+      state = paused ? 'paused' : 'playing';
+      pauseOverlay.hidden = !paused;
+      btnPause.textContent = paused ? '▶' : 'II';
+    }
+
+    function endGame() {
+      state = 'gameover';
+      const res = hub.reportGameOver(score, { height: maxAltitude });
+      document.getElementById('final-score').textContent = res.score.toLocaleString('en-US');
+      document.getElementById('final-best').textContent = res.highScore.toLocaleString('en-US');
+      document.getElementById('final-height').textContent = `${maxAltitude}m`;
+      gameoverOverlay.hidden = false;
+      hub.sfx.gameover();
+      updateHud();
+    }
+
+    function update(dt) {
+      if (state !== 'playing') return;
+
+      // Horizontal steering
+      const moveSpeed = 380;
+      if (keys.left && !keys.right) {
+        player.vx = -moveSpeed;
+        player.facing = -1;
+        dragTargetX = null;
+      } else if (keys.right && !keys.left) {
+        player.vx = moveSpeed;
+        player.facing = 1;
+        dragTargetX = null;
+      } else if (dragTargetX !== null) {
+        const dx = dragTargetX - player.x;
+        player.vx = Math.max(-moveSpeed * 1.25, Math.min(moveSpeed * 1.25, dx * 9));
+        if (Math.abs(dx) > 4) player.facing = Math.sign(dx);
+      } else {
+        player.vx *= Math.pow(0.82, dt * 60);
+      }
+
+      player.x += player.vx * dt;
+      if (player.x < -16) player.x = W + 16;
+      else if (player.x > W + 16) player.x = -16;
+
+      // Vertical physics / Jetpack
+      if (player.jetpackTimer > 0) {
+        player.jetpackTimer = Math.max(0, player.jetpackTimer - dt);
+        player.vy = -880;
+        spawnParticles(player.x, player.y + 20, '#facc15', 2);
+        updateHud();
+      } else {
+        player.vy += GRAVITY * dt;
+      }
+
+      const prevBottom = player.y + player.h / 2;
+      player.y += player.vy * dt;
+      const newBottom = player.y + player.h / 2;
+
+      // Moving platforms
+      for (const p of platforms) {
+        if (p.type === 'moving') {
+          p.x += p.vx * dt;
+          if (p.x < 12) { p.x = 12; p.vx = Math.abs(p.vx); }
+          else if (p.x + p.w > W - 12) { p.x = W - 12 - p.w; p.vx = -Math.abs(p.vx); }
+        }
+      }
+
+      // Platform landing check (only when falling)
+      if (player.vy > 0) {
+        for (const p of platforms) {
+          if (p.broken) continue;
+          if (
+            player.x + player.w * 0.38 > p.x &&
+            player.x - player.w * 0.38 < p.x + p.w &&
+            prevBottom <= p.y + 8 &&
+            newBottom >= p.y
+          ) {
+            player.y = p.y - player.h / 2;
+            if (p.type === 'spring') {
+              player.vy = JUMP_VY * 1.65;
+              spawnParticles(player.x, p.y, '#10b981', 18);
+              hub.sfx.powerup();
+            } else {
+              player.vy = JUMP_VY;
+              spawnParticles(player.x, p.y, p.type === 'fragile' ? '#f59e0b' : '#22d3ee', 8);
+              hub.sfx.jump();
+            }
+            if (p.type === 'fragile') p.broken = true;
+            break;
+          }
+        }
+      }
+
+      // Items pickup
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        if (Math.hypot(player.x - it.x, player.y - it.y) < 28) {
+          if (it.type === 'crystal') {
+            bonusScore += 50;
+            spawnParticles(it.x, it.y, '#facc15', 10);
+            hub.sfx.pickup();
+          } else if (it.type === 'jetpack') {
+            player.jetpackTimer = 2.4;
+            spawnParticles(it.x, it.y, '#f59e0b', 20);
+            hub.sfx.powerup();
+          } else if (it.type === 'shield') {
+            player.shield = true;
+            spawnParticles(it.x, it.y, '#38bdf8', 18);
+            hub.sfx.powerup();
+          }
+          items.splice(i, 1);
+          updateHud();
+        }
+      }
+
+      // Patrol drones
+      for (let i = drones.length - 1; i >= 0; i--) {
+        const d = drones[i];
+        d.x += d.vx * dt;
+        if (d.x < 24 || d.x > W - 24) d.vx *= -1;
+        if (Math.hypot(player.x - d.x, player.y - d.y) < d.r + 16) {
+          if (player.jetpackTimer > 0 || (player.vy > 0 && player.y < d.y - 4)) {
+            // Stomp!
+            if (player.jetpackTimer <= 0) player.vy = JUMP_VY * 1.35;
+            bonusScore += 120;
+            spawnParticles(d.x, d.y, '#f43f5e', 20);
+            hub.sfx.pickup();
+            drones.splice(i, 1);
+          } else if (player.shield) {
+            player.shield = false;
+            player.vy = JUMP_VY;
+            spawnParticles(d.x, d.y, '#38bdf8', 22);
+            hub.sfx.hit();
+            drones.splice(i, 1);
+            updateHud();
+          } else {
+            spawnParticles(player.x, player.y, '#f43f5e', 24);
+            hub.sfx.hit();
+            endGame();
+            return;
+          }
+        }
+      }
+
+      // Camera scroll upward
+      const desiredCam = player.y - H * 0.42;
+      if (desiredCam < cameraY) {
+        cameraY = desiredCam;
+        const alt = Math.max(0, Math.floor(-cameraY / 10));
+        if (alt > maxAltitude) {
+          maxAltitude = alt;
+          score = maxAltitude * 10 + bonusScore;
+          hub.reportScore(score, { height: maxAltitude });
+          updateHud();
+        }
+        generatePlatformsUpTo(cameraY - H);
+      }
+
+      // Cull off-screen below
+      const cullY = cameraY + H + 80;
+      platforms = platforms.filter((p) => p.y < cullY && !p.broken);
+      items = items.filter((it) => it.y < cullY);
+      drones = drones.filter((d) => d.y < cullY);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      // Fall check
+      if (player.y - cameraY > H + 40) {
+        endGame();
+      }
+    }
+
+    function render() {
+      ctx.fillStyle = '#04101c';
+      ctx.fillRect(0, 0, W, H);
+
+      // Parallax stars
+      for (const s of stars) {
+        const sy = ((s.y - cameraY * 0.2) % H + H) % H;
+        ctx.fillStyle = `rgba(226, 232, 240, ${s.a})`;
+        ctx.beginPath(); ctx.arc(s.x, sy, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(0, -cameraY);
+
+      // Platforms
+      for (const p of platforms) {
+        const col = p.type === 'spring' ? '#10b981' : p.type === 'moving' ? '#38bdf8' : p.type === 'fragile' ? '#f59e0b' : '#22d3ee';
+        ctx.save();
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.w, p.h, 7);
+        ctx.fill();
+        if (p.type === 'spring') {
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(p.x + p.w / 2 - 14, p.y - 6, 28, 6);
+        } else if (p.type === 'fragile') {
+          ctx.strokeStyle = '#04101c';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(p.x + p.w * 0.4, p.y);
+          ctx.lineTo(p.x + p.w * 0.5, p.y + p.h);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Items
+      for (const it of items) {
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        if (it.type === 'crystal') {
+          ctx.shadowColor = '#facc15'; ctx.shadowBlur = 12; ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(8, 0); ctx.lineTo(0, 10); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill();
+        } else if (it.type === 'jetpack') {
+          ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 14; ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.roundRect(-10, -12, 20, 24, 6); ctx.fill();
+          ctx.fillStyle = '#04101c'; ctx.font = '900 10px system-ui'; ctx.textAlign = 'center'; ctx.fillText('JET', 0, 4);
+        } else if (it.type === 'shield') {
+          ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Drones
+      for (const d of drones) {
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.arc(0, 0, d.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#04101c';
+        ctx.fillRect(-10, -4, 20, 7);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-6, -2, 4, 3);
+        ctx.fillRect(2, -2, 4, 3);
+        ctx.restore();
+      }
+
+      // Player
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      if (player.shield) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (player.jetpackTimer > 0) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(-20, -4, 6, 18);
+        ctx.fillRect(14, -4, 6, 18);
+      }
+      ctx.shadowColor = '#10b981';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.roundRect(-16, -18, 32, 36, 11);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#04101c';
+      ctx.beginPath();
+      ctx.roundRect(-10 + player.facing * 2, -10, 20, 10, 5);
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(-4 + player.facing * 2, -5, 2.3, 0, Math.PI * 2);
+      ctx.arc(4 + player.facing * 2, -5, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Particles
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / 0.45);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+        if (state === 'playing') setPaused(true);
+        else if (state === 'paused') setPaused(false);
+      }
+      if (e.key === 'm' || e.key === 'M') hub.toggleMute();
+      if (e.key === ' ' && (state === 'start' || state === 'gameover')) startGame();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    function toCanvasX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * W;
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state !== 'playing') return;
+      dragTargetX = toCanvasX(e.clientX);
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (dragTargetX !== null) dragTargetX = toCanvasX(e.clientX);
+    });
+    canvas.addEventListener('pointerup', () => { dragTargetX = null; });
+    canvas.addEventListener('pointercancel', () => { dragTargetX = null; });
+
+    function bindHold(id, prop) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[prop] = true; });
+      el.addEventListener('pointerup', () => { keys[prop] = false; });
+      el.addEventListener('pointercancel', () => { keys[prop] = false; });
+      el.addEventListener('pointerleave', () => { keys[prop] = false; });
+    }
+    bindHold('t-left', 'left');
+    bindHold('t-right', 'right');
+
+    btnPause.addEventListener('click', () => setPaused(state === 'playing'));
+    btnMute.addEventListener('click', () => hub.toggleMute());
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('resume-btn').addEventListener('click', () => setPaused(false));
+    document.getElementById('restart-btn').addEventListener('click', startGame);
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "order": 14,
+  "id": "astro-drift",
+  "title": "Astro Drift",
+  "tagline": "360° neon vector Asteroids with inertial thrust, Phase Dash, splitting rocks, and hunter saucers.",
+  "description": "Pilot a razor-sharp neon vector starfighter in zero-gravity space. Drift through wrap-around asteroid belts, shatter colossal rocks into glowing fragments, phase-dash through tight hazards, and duel hostile Hunter Saucers across endless waves.",
+  "category": "2D",
+  "tags": [
+    "2d",
+    "arcade",
+    "asteroids",
+    "space",
+    "vector"
+  ],
+  "difficulty": "Hard",
+  "featured": true,
+  "accentColor": "#a855f7",
+  "controls": [
+    "A / D or Left / Right: Rotate · W / Up: Thrust",
+    "Space: Fire · Shift / K: Phase Dash",
+    "On-Screen Touch Flight Controls"
+  ],
+  "entry": "./games/astro-drift/index.html",
+  "thumbnail": "./games/astro-drift/thumb.svg",
+  "version": "1.0.0"
+}

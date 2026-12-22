@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#030712"/>
+      <stop offset="55%" stop-color="#081329"/>
+      <stop offset="100%" stop-color="#130a24"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#a855f7" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e3a5f" stroke-width="0.9" stroke-opacity="0.34"/>
+    </pattern>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <rect width="640" height="360" fill="url(#coreGlow)"/>
+  <rect x="18" y="16" width="604" height="328" rx="14" fill="none" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- Stars -->
+  <g fill="#e2e8f0" opacity="0.7">
+    <circle cx="62" cy="48" r="1.4"/><circle cx="145" cy="36" r="1.8"/><circle cx="242" cy="54" r="1.2"/>
+    <circle cx="410" cy="42" r="1.6"/><circle cx="520" cy="38" r="1.4"/><circle cx="585" cy="64" r="1.8"/>
+    <circle cx="88" cy="188" r="1.2"/><circle cx="556" cy="176" r="1.5"/>
+  </g>
+
+  <!-- Mystery UFO -->
+  <g transform="translate(476, 56)" filter="url(#glow)">
+    <ellipse cx="0" cy="0" rx="34" ry="10" fill="#f43f5e" stroke="#fda4af" stroke-width="1.5"/>
+    <path d="M -16 -5 C -12 -18, 12 -18, 16 -5 Z" fill="#fecdd3" opacity="0.88"/>
+    <circle cx="-16" cy="1" r="2.6" fill="#fef08a"/>
+    <circle cx="0" cy="3" r="2.6" fill="#fef08a"/>
+    <circle cx="16" cy="1" r="2.6" fill="#fef08a"/>
+  </g>
+
+  <!-- Alien Formation Row 1 (Magenta Squid) -->
+  <g fill="#f43f5e" filter="url(#glow)">
+    <g transform="translate(132, 92)">
+      <rect x="-12" y="-10" width="24" height="14" rx="4"/>
+      <rect x="-18" y="-4" width="36" height="8" rx="3"/>
+      <rect x="-14" y="4" width="6" height="7" rx="1.5"/><rect x="8" y="4" width="6" height="7" rx="1.5"/>
+      <rect x="-7" y="-6" width="4" height="4" fill="#040711"/><rect x="3" y="-6" width="4" height="4" fill="#040711"/>
+    </g>
+    <g transform="translate(216, 92)">
+      <rect x="-12" y="-10" width="24" height="14" rx="4"/>
+      <rect x="-18" y="-4" width="36" height="8" rx="3"/>
+      <rect x="-14" y="4" width="6" height="7" rx="1.5"/><rect x="8" y="4" width="6" height="7" rx="1.5"/>
+      <rect x="-7" y="-6" width="4" height="4" fill="#040711"/><rect x="3" y="-6" width="4" height="4" fill="#040711"/>
+    </g>
+    <g transform="translate(300, 92)">
+      <rect x="-12" y="-10" width="24" height="14" rx="4"/>
+      <rect x="-18" y="-4" width="36" height="8" rx="3"/>
+      <rect x="-14" y="4" width="6" height="7" rx="1.5"/><rect x="8" y="4" width="6" height="7" rx="1.5"/>
+      <rect x="-7" y="-6" width="4" height="4" fill="#040711"/><rect x="3" y="-6" width="4" height="4" fill="#040711"/>
+    </g>
+    <g transform="translate(384, 92)">
+      <rect x="-12" y="-10" width="24" height="14" rx="4"/>
+      <rect x="-18" y="-4" width="36" height="8" rx="3"/>
+      <rect x="-14" y="4" width="6" height="7" rx="1.5"/><rect x="8" y="4" width="6" height="7" rx="1.5"/>
+      <rect x="-7" y="-6" width="4" height="4" fill="#040711"/><rect x="3" y="-6" width="4" height="4" fill="#040711"/>
+    </g>
+  </g>
+
+  <!-- Alien Formation Row 2 (Purple Crab) -->
+  <g fill="#a855f7" filter="url(#glow)">
+    <g transform="translate(174, 138)">
+      <rect x="-16" y="-8" width="32" height="14" rx="3"/>
+      <rect x="-22" y="-4" width="6" height="10" rx="2"/><rect x="16" y="-4" width="6" height="10" rx="2"/>
+      <rect x="-10" y="6" width="6" height="6" rx="1"/><rect x="4" y="6" width="6" height="6" rx="1"/>
+      <rect x="-8" y="-4" width="4" height="4" fill="#040711"/><rect x="4" y="-4" width="4" height="4" fill="#040711"/>
+    </g>
+    <g transform="translate(258, 138)">
+      <rect x="-16" y="-8" width="32" height="14" rx="3"/>
+      <rect x="-22" y="-4" width="6" height="10" rx="2"/><rect x="16" y="-4" width="6" height="10" rx="2"/>
+      <rect x="-10" y="6" width="6" height="6" rx="1"/><rect x="4" y="6" width="6" height="6" rx="1"/>
+      <rect x="-8" y="-4" width="4" height="4" fill="#040711"/><rect x="4" y="-4" width="4" height="4" fill="#040711"/>
+    </g>
+    <g transform="translate(426, 138)">
+      <rect x="-16" y="-8" width="32" height="14" rx="3"/>
+      <rect x="-22" y="-4" width="6" height="10" rx="2"/><rect x="16" y="-4" width="6" height="10" rx="2"/>
+      <rect x="-10" y="6" width="6" height="6" rx="1"/><rect x="4" y="6" width="6" height="6" rx="1"/>
+      <rect x="-8" y="-4" width="4" height="4" fill="#040711"/><rect x="4" y="-4" width="4" height="4" fill="#040711"/>
+    </g>
+  </g>
+
+  <!-- Explosion Burst at (342, 138) -->
+  <g transform="translate(342, 138)" filter="url(#glow)">
+    <circle cx="0" cy="0" r="14" fill="#fde047" opacity="0.85"/>
+    <line x1="-22" y1="-12" x2="-10" y2="-5" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+    <line x1="22" y1="-10" x2="10" y2="-4" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+    <line x1="-18" y1="16" x2="-8" y2="7" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+    <line x1="20" y1="14" x2="9" y2="6" stroke="#a855f7" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Destructible Energy Bunkers -->
+  <g fill="#10b981" fill-opacity="0.82" stroke="#6ee7b7" stroke-width="1.2">
+    <path d="M 102 248 L 112 234 L 154 234 L 164 248 L 164 260 L 146 260 L 142 250 L 124 250 L 120 260 L 102 260 Z"/>
+    <path d="M 244 248 L 254 234 L 296 234 L 306 248 L 306 260 L 288 260 L 284 250 L 266 250 L 262 260 L 244 260 Z"/>
+    <path d="M 386 248 L 396 234 L 438 234 L 448 248 L 448 260 L 430 260 L 426 250 L 408 250 L 404 260 L 386 260 Z"/>
+    <path d="M 510 248 L 520 234 L 562 234 L 572 248 L 572 260 L 554 260 L 550 250 L 532 250 L 528 260 L 510 260 Z"/>
+  </g>
+
+  <!-- Spread Shot Lasers from Player Ship -->
+  <g filter="url(#glow)" stroke-linecap="round">
+    <line x1="342" y1="262" x2="342" y2="162" stroke="#22d3ee" stroke-width="4.5"/>
+    <line x1="334" y1="266" x2="294" y2="188" stroke="#38bdf8" stroke-width="3.2" opacity="0.88"/>
+    <line x1="350" y1="266" x2="390" y2="188" stroke="#38bdf8" stroke-width="3.2" opacity="0.88"/>
+  </g>
+
+  <!-- Player Cyber Interceptor Ship -->
+  <g transform="translate(342, 290)" filter="url(#glow)">
+    <polygon points="0,-20 26,12 10,8 0,14 -10,8 -26,12" fill="#22d3ee" stroke="#e0f2fe" stroke-width="1.5"/>
+    <polygon points="0,-10 7,5 -7,5" fill="#082f49"/>
+    <rect x="-4" y="12" width="8" height="8" rx="3" fill="#facc15"/>
+  </g>
+
+  <!-- Title Callout -->
+  <g transform="translate(38, 304)">
+    <text x="0" y="18" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="900" letter-spacing="1.8">CYBER <tspan fill="#22d3ee">INVADERS</tspan></text>
+    <text x="2" y="34" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2">WAVES // BUNKERS // MOTHERSHIP BOSSES</text>
+  </g>
+</svg>

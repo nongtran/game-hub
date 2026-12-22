@@ -79,10 +79,15 @@ async function main() {
     'dungeon-echoes',
     'slope-rush-3d',
     'star-blaster-3d',
-    'maze-escape-3d'
+    'maze-escape-3d',
+    'cyber-invaders',
+    'neon-pong',
+    'astro-drift',
+    'pulse-chomp',
+    'sky-bounce'
   ];
 
-  assert(registry.games.length >= 11, `At least 11 games registered (found ${registry.games.length})`);
+  assert(registry.games.length >= 16, `At least 16 games registered (found ${registry.games.length})`);
   for (const id of expectedIds) {
     assert(registry.games.some((g) => g.id === id), `Famous game '${id}' is registered`);
   }

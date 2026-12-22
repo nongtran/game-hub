@@ -1,0 +1,26 @@
+{
+  "order": 13,
+  "id": "neon-pong",
+  "title": "Neon Pong",
+  "tagline": "High-speed 2D cyber paddle duel with spin physics, arena orbs, 3 AI tiers, and 2P local mode.",
+  "description": "Face off on a glowing synthwave court with responsive spin physics, comet trails, and mid-court power orbs (Wide Paddle, Turbo Ball, Multi-Ball). Challenge 3 adaptive AI tiers, go head-to-head in 2P Local mode, or chase high scores in Endless Rally.",
+  "category": "2D",
+  "tags": [
+    "2d",
+    "arcade",
+    "pong",
+    "sports",
+    "2-player"
+  ],
+  "difficulty": "Easy",
+  "featured": false,
+  "accentColor": "#38bdf8",
+  "controls": [
+    "W / S or Up / Down: Move Paddle",
+    "Mouse / Multi-Touch Drag on Your Half",
+    "1P vs AI (3 Tiers) · 2P Local · Endless Rally"
+  ],
+  "entry": "./games/neon-pong/index.html",
+  "thumbnail": "./games/neon-pong/thumb.svg",
+  "version": "1.0.0"
+}
